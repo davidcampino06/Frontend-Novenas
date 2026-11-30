@@ -218,7 +218,29 @@ textarea:focus { border-color: var(--gold); }
 .np-reflect { animation: reflect 9s ease-in-out infinite alternate; }
 @keyframes reflect { from { opacity: 0.5; } to { opacity: 1; } }
 
-/* ---------- Fondo del login (foto) ---------- */
+/* ---------- Escena animada del login ---------- */
+.scene { position: absolute; inset: 0; background: #060f1f; }
+.scene svg { width: 100%; height: 100%; display: block; }
+.scene-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(4, 12, 28, 0.7) 0%, rgba(4, 12, 28, 0.35) 40%, rgba(4, 12, 28, 0) 62%); }
+.scene-star { animation: twinkle 3.2s ease-in-out infinite; }
+.scene-aurora { animation: aurora 9s ease-in-out infinite alternate; transform-origin: 1400px 150px; }
+.scene-window { animation: window 4s ease-in-out infinite; }
+.scene-lights { animation: lights 1.4s steps(2) infinite; }
+@keyframes lights { 50% { stroke: #d63b4a; } }
+.scene-bob { animation: bob 1.4s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.scene-leg { transform-box: fill-box; transform-origin: 50% 0; }
+.scene-leg.front { animation: leg-front 0.55s ease-in-out infinite alternate; }
+.scene-leg.back { animation: leg-back 0.55s ease-in-out infinite alternate; }
+@keyframes leg-front { from { transform: rotate(-55deg); } to { transform: rotate(20deg); } }
+@keyframes leg-back { from { transform: rotate(45deg); } to { transform: rotate(-20deg); } }
+.scene-trail circle { animation: sparkle 1s ease-in-out infinite; }
+@keyframes sparkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+.scene-clouds.back { animation: clouds 40s ease-in-out infinite alternate; }
+.scene-clouds.front { animation: clouds 28s ease-in-out infinite alternate-reverse; }
+@keyframes clouds { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
+
+/* ---------- Fondo del login (foto, disponible como alternativa) ---------- */
 .photo-scene { position: absolute; inset: 0; overflow: hidden; background: #0a1a33; }
 .photo-scene-motion { position: absolute; inset: 0; animation: kenburns 32s ease-in-out infinite alternate; transform-origin: 40% 45%; }
 .photo-scene-motion img, .photo-scene-motion canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -585,6 +607,7 @@ textarea:focus { border-color: var(--gold); }
   .auth-layout { grid-template-columns: 1fr; align-content: space-between; min-height: 100svh; gap: 22px; padding-top: 24px; }
   .auth-hero { padding: 0; gap: 18px; text-align: left; }
   .auth-hero > .brand { position: static; }
+  .scene-shade { background: linear-gradient(180deg, rgba(4, 12, 28, 0.45) 0%, rgba(4, 12, 28, 0) 30%); }
   .photo-scene-shade { background: linear-gradient(180deg, rgba(4, 12, 28, 0.6) 0%, rgba(4, 12, 28, 0.1) 35%, rgba(4, 12, 28, 0.2) 60%, rgba(4, 12, 28, 0.7) 100%); }
   .photo-scene-motion { top: -32%; }
   .photo-scene-motion img { object-position: 30% 45%; }
