@@ -9,7 +9,10 @@ Backend: [Backend-Novenas](https://github.com/davidcampino06/Backend-Novenas)
 ## Funcionalidades
 
 - **Login animado:** cielo nocturno con luna, aurora y Santa en su trineo con renos galopando (SVG + CSS).
-- **Música navideña** al iniciar sesión, generada en el navegador con la Web Audio API (melodía de dominio público), con botón para silenciar.
+- **Música navideña** al iniciar sesión: mini reproductor con el video oficial de YouTube de "Rockin' Around The Christmas Tree" (Brenda Lee).
+- **Avatares personalizados** con [DiceBear](https://www.dicebear.com) (estilo, personaje, color y gorro de Navidad).
+- **Recordatorios por WhatsApp** con los datos del encuentro y cuántos confirmaron.
+- Los administradores pueden **eliminar integrantes** y **definir la meta del bingo**.
 - **Nieve cayendo** en toda la app (se desactiva si el dispositivo pide reducir movimiento).
 - **Secciones independientes**, cada una con su emblema: Inicio, Días de novena, Novena, Cuota familiar, Bingo, Villancicos y Familia.
 - **Días de novena:** los 9 encuentros; en cada día se confirma la asistencia y los administradores editan lugar, hora y responsable.
@@ -24,7 +27,7 @@ src/
 ├── context/      # Sesión (AuthContext) y datos compartidos (NovenaDataContext)
 ├── layouts/      # Barra lateral y encabezado
 ├── pages/        # Una página por ruta
-├── audio/        # Música navideña (Web Audio API)
+├── audio/        # Estado del reproductor de música
 ├── components/   # effects/ (nieve, escena de Santa, casita) y ui/ (emblemas, encabezados)
 ├── data/         # Textos de la novena y lista de villancicos
 ├── utils/        # Fechas, formato de dinero, nombres

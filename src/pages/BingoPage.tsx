@@ -1,12 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { CalendarDays, Plus, Trash2 } from 'lucide-react'
+import { CalendarDays, Plus, Save, Target, Trash2 } from 'lucide-react'
 import { errorMessage } from '../api/client'
 import type { Bingo } from '../api/types'
 import SectionHeader from '../components/ui/SectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { formatMoney, formatShortDate, todayISO } from '../utils/dates'
-import { SAVINGS_GOAL } from '../data/constants'
 
 const emptyForm = () => ({ number: '', date: todayISO(), amount: '', notes: '' })
 
@@ -21,13 +20,43 @@ function Ring({ percent }: { percent: number }) {
   )
 }
 
+function GoalEditor({ goal, onSave }: { goal: number; onSave: (value: number) => Promise<void> }) {
+  const [value, setValue] = useState(String(goal))
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function save() {
+    setSaving(true)
+    setMessage('')
+    try {
+      await onSave(Number(value))
+      setMessage('Meta actualizada ✓')
+    } catch (error) {
+      setMessage(errorMessage(error, 'No se pudo actualizar'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="inline-editor">
+      <label className="field">
+        <span><Target size={13} /> Meta de ahorro de la familia</span>
+        <div className="input"><b>$</b><input type="number" min="1" step="10000" value={value} onChange={(event) => setValue(event.target.value)} /></div>
+      </label>
+      <button className="btn btn-gold" disabled={saving || Number(value) === goal || Number(value) <= 0} onClick={save}><Save size={16} /> {saving ? 'Guardando…' : 'Guardar meta'}</button>
+      {message && <span className="muted">{message}</span>}
+    </div>
+  )
+}
+
 export default function BingoPage() {
   const { isAdmin } = useAuth()
-  const { bingos, bingoTotal, addBingo, deleteBingo } = useNovenaData()
+  const { bingos, bingoTotal, bingoGoal, addBingo, deleteBingo, setBingoGoal } = useNovenaData()
   const [form, setForm] = useState(emptyForm)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const percent = Math.round((bingoTotal / SAVINGS_GOAL) * 100)
+  const percent = Math.round((bingoTotal / bingoGoal) * 100)
   const update = (field: keyof typeof form, value: string) => setForm((current) => ({ ...current, [field]: value }))
 
   async function submit(event: FormEvent) {
@@ -64,10 +93,12 @@ export default function BingoPage() {
         </div>
         <div className="bingo-numbers">
           <div className="stat-big"><small>Acumulado</small><strong>{formatMoney(bingoTotal)}</strong></div>
-          <div className="stat-big"><small>Meta familiar</small><strong>{formatMoney(SAVINGS_GOAL)}</strong></div>
+          <div className="stat-big"><small>Meta familiar</small><strong>{formatMoney(bingoGoal)}</strong></div>
           <div className="stat-big"><small>Bingos</small><strong>{bingos.length}</strong></div>
         </div>
       </div>
+
+      {isAdmin && <div className="card"><GoalEditor key={bingoGoal} goal={bingoGoal} onSave={setBingoGoal} /></div>}
 
       {isAdmin && (
         <form className="card bingo-form" onSubmit={submit}>

@@ -5,7 +5,7 @@ import SectionHeader from '../components/ui/SectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { formatMoney } from '../utils/dates'
-import { initials } from '../utils/names'
+import UserAvatar from '../components/ui/UserAvatar'
 
 function AmountEditor({ amount, onSave }: { amount: number; onSave: (value: number) => Promise<void> }) {
   const [value, setValue] = useState(String(amount))
@@ -80,7 +80,7 @@ export default function FeesPage() {
             const isPaid = fees.paidUserIds.includes(member.id)
             return (
               <button key={member.id} className={`person ${isPaid ? 'paid' : ''}`} disabled={!isAdmin || busyId === member.id} onClick={() => toggle(member.id, isPaid)}>
-                <span className="person-avatar">{isPaid ? <Check size={16} /> : initials(member.name)}</span>
+                <span className="person-avatar-wrap"><UserAvatar name={member.name} avatar={member.avatar} size={40} />{isPaid && <span className="paid-check"><Check size={11} strokeWidth={3} /></span>}</span>
                 <span className="person-name">{member.name}</span>
                 <span className={`pill ${isPaid ? 'pill-attending' : 'pill-pending'}`}>{isPaid ? 'Pagó' : 'Pendiente'}</span>
               </button>

@@ -101,10 +101,15 @@ export default function SantaScene() {
           </radialGradient>
           <linearGradient id="aurora" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#7fd6a9" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#5fe0a8" stopOpacity="0.55" />
+            <stop offset="0.5" stopColor="#5fe0a8" stopOpacity="0.75" />
             <stop offset="1" stopColor="#2f7d5b" stopOpacity="0" />
           </linearGradient>
           <filter id="blur30"><feGaussianBlur stdDeviation="30" /></filter>
+          <filter id="cloudBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+          <radialGradient id="cloudLit" cx="0.5" cy="0.2" r="0.8">
+            <stop offset="0" stopColor="#c9d4e0" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#3a5470" stopOpacity="0.85" />
+          </radialGradient>
         </defs>
 
         <rect width="1600" height="900" fill="url(#sky)" />
@@ -118,14 +123,25 @@ export default function SantaScene() {
           <circle key={i} className="scene-star" cx={star.x} cy={star.y} r={star.r} fill="#fff" style={{ animationDelay: `${star.delay}s` }} />
         ))}
 
-        <circle cx="1040" cy="330" r="320" fill="url(#moonGlow)" />
-        <circle cx="1040" cy="330" r="175" fill="url(#moon)" />
+        <circle cx="1040" cy="330" r="380" fill="url(#moonGlow)" />
+        <circle cx="1040" cy="330" r="205" fill="url(#moon)" />
         <g fill="#c9bb92" opacity="0.35">
           <circle cx="990" cy="280" r="26" />
           <circle cx="1090" cy="250" r="14" />
           <circle cx="1100" cy="380" r="34" />
           <circle cx="980" cy="390" r="12" />
           <circle cx="1040" cy="330" r="9" />
+        </g>
+
+        {/* nubes detrás de Santa, iluminadas por la luna */}
+        <g className="scene-clouds back" filter="url(#cloudBlur)">
+          {[[700, 560, 260, 46], [980, 520, 220, 40], [1280, 560, 280, 50], [420, 600, 240, 44], [1500, 610, 220, 40]].map(([x, y, rx, ry]) => (
+            <g key={`${x}-${y}`} fill="url(#cloudLit)">
+              <ellipse cx={x} cy={y} rx={rx} ry={ry} />
+              <ellipse cx={x! - rx! * 0.4} cy={y! - ry! * 0.7} rx={rx! * 0.45} ry={ry! * 0.9} />
+              <ellipse cx={x! + rx! * 0.25} cy={y! - ry! * 0.9} rx={rx! * 0.5} ry={ry} />
+            </g>
+          ))}
         </g>
 
         {/* Santa y los renos cruzando el cielo */}
@@ -143,6 +159,16 @@ export default function SantaScene() {
             <Reindeer x={570} y={-30} delay={0.06} />
             <Reindeer x={690} y={-52} delay={0.24} />
           </g>
+        </g>
+
+        {/* nubes delante, más oscuras */}
+        <g className="scene-clouds front" filter="url(#cloudBlur)" fill="#20384f" opacity="0.85">
+          {[[200, 650, 300, 50], [820, 660, 340, 54], [1420, 650, 320, 52]].map(([x, y, rx, ry]) => (
+            <g key={`${x}-${y}`}>
+              <ellipse cx={x} cy={y} rx={rx} ry={ry} />
+              <ellipse cx={x! + rx! * 0.3} cy={y! - ry! * 0.8} rx={rx! * 0.45} ry={ry} />
+            </g>
+          ))}
         </g>
 
         {/* colinas y pueblo nevado */}

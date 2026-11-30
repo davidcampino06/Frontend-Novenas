@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Clock3, MapPin, Pencil, Save, UserRound, X } from 'lucide-react'
+import { Check, Clock3, MapPin, MessageCircle, Pencil, Save, UserRound, Users, X } from 'lucide-react'
 import { errorMessage } from '../api/client'
 import { attendanceApi } from '../api/endpoints'
 import type { AttendanceRecord, AttendanceStatus, Meeting, MeetingChanges } from '../api/types'
 import SectionHeader from '../components/ui/SectionHeader'
+import UserAvatar from '../components/ui/UserAvatar'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { formatShortDate, formatTime, todayISO } from '../utils/dates'
+import { meetingReminder, openWhatsApp } from '../utils/whatsapp'
 
 const weekday = (date: string) => new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 
@@ -55,7 +57,8 @@ function MeetingEditor({ meeting, onSave }: { meeting: Meeting; onSave: (changes
 
 function DayDetail({ meeting }: { meeting: Meeting }) {
   const { isAdmin } = useAuth()
-  const { activeMembers, updateMeeting, setMyAttendance } = useNovenaData()
+  const { activeMembers, updateMeeting, setMyAttendance, summary } = useNovenaData()
+  const confirmed = summary.find((item) => item.day === meeting.day)?.attending ?? 0
   const [status, setStatus] = useState<AttendanceStatus>('pending')
   const [records, setRecords] = useState<AttendanceRecord[]>([])
   const [busy, setBusy] = useState(false)
@@ -104,6 +107,7 @@ function DayDetail({ meeting }: { meeting: Meeting }) {
           <div className="meta">
             <span><Clock3 size={15} /> {formatTime(meeting.time)}</span>
             <span><UserRound size={15} /> {meeting.host}</span>
+            <span><Users size={15} /> {confirmed} {confirmed === 1 ? 'confirmado' : 'confirmados'}</span>
           </div>
         </div>
       </div>
@@ -121,6 +125,14 @@ function DayDetail({ meeting }: { meeting: Meeting }) {
         {error && <p className="alert">{error}</p>}
       </div>
 
+      <div className="share-strip">
+        <div>
+          <strong>Recuérdale a la familia</strong>
+          <small>Envía los datos de este día y cuántos van por WhatsApp.</small>
+        </div>
+        <button className="btn btn-whatsapp" onClick={() => openWhatsApp(meetingReminder(meeting, confirmed))}><MessageCircle size={17} /> Enviar recordatorio</button>
+      </div>
+
       {isAdmin && (
         <>
           <div className="attendance-list">
@@ -129,7 +141,7 @@ function DayDetail({ meeting }: { meeting: Meeting }) {
               const memberStatus = statusOf(member.id)
               return (
                 <div className="row" key={member.id}>
-                  <span>{member.name}</span>
+                  <span className="row-person"><UserAvatar name={member.name} avatar={member.avatar} size={32} />{member.name}</span>
                   <span className={`pill pill-${memberStatus}`}>{statusLabel[memberStatus]}</span>
                 </div>
               )
@@ -143,7 +155,7 @@ function DayDetail({ meeting }: { meeting: Meeting }) {
 }
 
 export default function CalendarPage() {
-  const { meetings, today } = useNovenaData()
+  const { meetings, today, summary } = useNovenaData()
   const [selectedDay, setSelectedDay] = useState(today)
   const todayDate = todayISO()
   const selected = meetings.find((meeting) => meeting.day === selectedDay)
@@ -161,6 +173,7 @@ export default function CalendarPage() {
               <span className="day-date">{formatShortDate(meeting.date)}</span>
               <span className="day-place">{meeting.place}</span>
               <span className="day-host">{meeting.host}</span>
+              <span className="day-count"><Users size={12} /> {summary.find((item) => item.day === meeting.day)?.attending ?? 0}</span>
               {isToday && <span className="day-flag">Hoy</span>}
             </button>
           )

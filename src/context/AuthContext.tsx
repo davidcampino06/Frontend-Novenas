@@ -10,6 +10,8 @@ type AuthContextValue = {
   login: (form: LoginForm) => Promise<void>
   register: (form: RegisterForm) => Promise<void>
   logout: () => void
+  /** Actualiza los datos del usuario en sesión (por ejemplo, tras cambiar su avatar). */
+  setCurrentUser: (user: User) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -50,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(result.user)
   }, [])
 
-  const value = useMemo(() => ({ user, ready, isAdmin: user?.role === 'admin', login, register, logout }), [user, ready, login, register, logout])
+  const value = useMemo(() => ({ user, ready, isAdmin: user?.role === 'admin', login, register, logout, setCurrentUser: setUser }), [user, ready, login, register, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

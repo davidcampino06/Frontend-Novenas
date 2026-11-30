@@ -10,6 +10,7 @@ import FamilyPage from './pages/FamilyPage'
 import FeesPage from './pages/FeesPage'
 import NotFoundPage from './pages/NotFoundPage'
 import NovenaPage from './pages/NovenaPage'
+import ProfilePage from './pages/ProfilePage'
 import SongsPage from './pages/SongsPage'
 
 /** Solo deja pasar a usuarios con sesión; si no, los manda al login. */
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="bingo" element={<BingoPage />} />
           <Route path="villancicos" element={<SongsPage />} />
           <Route path="familia" element={<FamilyPage />} />
+          <Route path="perfil" element={<ProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

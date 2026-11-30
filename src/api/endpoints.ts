@@ -1,5 +1,5 @@
 import { api, json } from './client'
-import type { AttendanceRecord, AttendanceStatus, AuthResponse, Bingo, Fees, LoginForm, Meeting, MeetingChanges, NewBingo, RegisterForm, Role, User } from './types'
+import type { AttendanceRecord, AttendanceStatus, AuthResponse, Avatar, Bingo, DaySummary, Fees, LoginForm, Meeting, MeetingChanges, NewBingo, RegisterForm, Role, User } from './types'
 
 export const authApi = {
   register: (form: RegisterForm) => api<AuthResponse>('/auth/register', { method: 'POST', body: json(form) }),
@@ -10,6 +10,8 @@ export const authApi = {
 export const usersApi = {
   list: () => api<{ users: User[] }>('/users'),
   update: (id: string, changes: { active?: boolean; role?: Role }) => api<{ user: User }>(`/users/${id}`, { method: 'PATCH', body: json(changes) }),
+  remove: (id: string) => api<void>(`/users/${id}`, { method: 'DELETE' }),
+  setMyAvatar: (avatar: Avatar | null) => api<{ user: User }>('/users/me/avatar', { method: 'PUT', body: json({ avatar }) }),
 }
 
 export const meetingsApi = {
@@ -21,6 +23,7 @@ export const attendanceApi = {
   mine: (day: number) => api<{ status: AttendanceStatus }>(`/attendance/${day}/me`),
   setMine: (day: number, status: AttendanceStatus) => api<{ status: AttendanceStatus }>(`/attendance/${day}/me`, { method: 'PATCH', body: json({ status }) }),
   forDay: (day: number) => api<{ attendance: AttendanceRecord[] }>(`/attendance/${day}`),
+  summary: () => api<{ summary: DaySummary[] }>('/attendance/summary'),
 }
 
 export const feesApi = {
@@ -30,7 +33,8 @@ export const feesApi = {
 }
 
 export const bingosApi = {
-  list: () => api<{ bingos: Bingo[]; total: number }>('/bingos'),
+  list: () => api<{ bingos: Bingo[]; total: number; goal: number }>('/bingos'),
+  setGoal: (goal: number) => api<{ goal: number }>('/bingos/goal', { method: 'PUT', body: json({ goal }) }),
   create: (data: NewBingo) => api<{ bingo: Bingo; total: number }>('/bingos', { method: 'POST', body: json(data) }),
   remove: (id: string) => api<{ total: number }>(`/bingos/${id}`, { method: 'DELETE' }),
 }

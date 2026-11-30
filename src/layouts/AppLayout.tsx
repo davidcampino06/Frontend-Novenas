@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { LogOut, RotateCw } from 'lucide-react'
+import { LogOut, RotateCw, Sparkles } from 'lucide-react'
 import { christmasMusic } from '../audio/christmasMusic'
+import MusicPlayer from '../components/effects/MusicPlayer'
 import MusicToggle from '../components/effects/MusicToggle'
+import UserAvatar from '../components/ui/UserAvatar'
 import Snowfall from '../components/effects/Snowfall'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { BrandIcon, sections } from '../data/sections'
 import { currentYear } from '../utils/dates'
-import { initials } from '../utils/names'
 
 const YEAR = currentYear()
 
@@ -52,11 +53,12 @@ export default function AppLayout() {
           <div className="topbar-actions">
             <MusicToggle />
             <div className="account">
-              <button className="avatar" onClick={() => setMenuOpen((open) => !open)} aria-label="Mi cuenta" aria-expanded={menuOpen}>{initials(user.name)}</button>
+              <button className="avatar-btn" onClick={() => setMenuOpen((open) => !open)} aria-label="Mi cuenta" aria-expanded={menuOpen}><UserAvatar name={user.name} avatar={user.avatar} size={40} /></button>
               {menuOpen && (
                 <div className="account-menu" role="menu">
                   <strong>{user.name}</strong>
                   <span>{user.role === 'admin' ? 'Administrador' : 'Participante'}</span>
+                  <NavLink to="/perfil" className="menu-link" role="menuitem" onClick={() => setMenuOpen(false)}><Sparkles size={15} /> Mi avatar</NavLink>
                   <button onClick={handleLogout} role="menuitem"><LogOut size={15} /> Cerrar sesión</button>
                 </div>
               )}
@@ -79,6 +81,7 @@ export default function AppLayout() {
         )}
       </main>
 
+      <MusicPlayer />
       <footer className="footer">Hecho con cariño para la familia · Navidad {YEAR}</footer>
     </div>
   )

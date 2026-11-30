@@ -1,18 +1,17 @@
 import { Link } from 'react-router'
-import { ArrowRight, Clock3, MapPin, UserRound } from 'lucide-react'
+import { ArrowRight, Clock3, MapPin, UserRound, Users } from 'lucide-react'
 import Countdown from '../components/Countdown'
 import GingerbreadHouse from '../components/effects/GingerbreadHouse'
 import Emblem from '../components/ui/Emblem'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
-import { SAVINGS_GOAL } from '../data/constants'
 import { sections, type SectionKey } from '../data/sections'
 import { formatMoney, formatShortDate, formatTime, novenaPhase, todayISO } from '../utils/dates'
 import { firstName } from '../utils/names'
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const { activeMembers, meetings, fees, bingos, bingoTotal, myAttendance } = useNovenaData()
+  const { activeMembers, meetings, fees, bingos, bingoTotal, bingoGoal, myAttendance, summary } = useNovenaData()
   const today = todayISO()
   const phase = novenaPhase()
   const next = meetings.find((meeting) => meeting.date >= today)
@@ -55,6 +54,7 @@ export default function DashboardPage() {
             <div className="meta">
               <span><Clock3 size={15} /> {formatTime(next.time)}</span>
               <span><UserRound size={15} /> {next.host}</span>
+              <span><Users size={15} /> {summary.find((item) => item.day === next.day)?.attending ?? 0} confirmados</span>
               {isToday && <span className={`pill pill-${myAttendance}`}>{myAttendance === 'attending' ? 'Vas a asistir' : myAttendance === 'not_attending' ? 'No asistirás' : 'Confirma tu asistencia'}</span>}
             </div>
           </div>
@@ -82,9 +82,9 @@ export default function DashboardPage() {
       <section className="goal">
         <div>
           <p className="kicker">Ahorro del bingo</p>
-          <h2 className="display-md">{formatMoney(bingoTotal)} <small>de {formatMoney(SAVINGS_GOAL)}</small></h2>
+          <h2 className="display-md">{formatMoney(bingoTotal)} <small>de {formatMoney(bingoGoal)}</small></h2>
         </div>
-        <div className="progress"><span style={{ width: `${Math.min((bingoTotal / SAVINGS_GOAL) * 100, 100)}%` }} /></div>
+        <div className="progress"><span style={{ width: `${Math.min((bingoTotal / bingoGoal) * 100, 100)}%` }} /></div>
         <p className="muted">{bingos.length ? `${bingos.length} ${bingos.length === 1 ? 'bingo registrado' : 'bingos registrados'}` : 'Aún no hay bingos registrados'}</p>
       </section>
     </div>

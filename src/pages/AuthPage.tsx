@@ -10,6 +10,12 @@ import { BrandIcon } from '../data/sections'
 
 type Mode = 'login' | 'register'
 
+const LIMITS = { name: 40, phone: 15, password: 15, adminCode: 40 }
+
+function Counter({ value, max }: { value: string; max: number }) {
+  return <small className={`counter ${value.length >= max ? 'full' : ''}`}>{value.length}/{max}</small>
+}
+
 export default function AuthPage({ mode }: { mode: Mode }) {
   const { user, login, register } = useAuth()
   const [form, setForm] = useState({ name: '', phone: '', password: '', adminCode: '' })
@@ -56,22 +62,22 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           <form onSubmit={submit} className="form">
             {isRegister && (
               <label className="field">
-                <span>Nombre completo</span>
-                <div className="input"><UserRound size={17} /><input required autoComplete="name" maxLength={80} value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="Ana Campiño" /></div>
+                <span>Nombre completo <Counter value={form.name} max={LIMITS.name} /></span>
+                <div className="input"><UserRound size={17} /><input required autoComplete="name" maxLength={LIMITS.name} value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="Ana Campiño" /></div>
               </label>
             )}
             <label className="field">
               <span>Teléfono</span>
-              <div className="input"><Phone size={17} /><input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} placeholder="300 000 0000" /></div>
+              <div className="input"><Phone size={17} /><input required type="tel" inputMode="tel" autoComplete="tel" maxLength={LIMITS.phone} value={form.phone} onChange={(event) => update('phone', event.target.value)} placeholder="300 000 0000" /></div>
             </label>
             <label className="field">
-              <span>Contraseña</span>
-              <div className="input"><LockKeyhole size={17} /><input required minLength={isRegister ? 6 : 1} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder="Mínimo 6 caracteres" /></div>
+              <span>Contraseña {isRegister && <Counter value={form.password} max={LIMITS.password} />}</span>
+              <div className="input"><LockKeyhole size={17} /><input required minLength={isRegister ? 6 : 1} maxLength={isRegister ? LIMITS.password : undefined} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder={isRegister ? "Entre 6 y 15 caracteres" : "Tu contraseña"} /></div>
             </label>
             {isRegister && (
               <label className="field">
                 <span>Código de administrador <small>opcional</small></span>
-                <div className="input"><KeyRound size={17} /><input value={form.adminCode} onChange={(event) => update('adminCode', event.target.value)} placeholder="Solo para los 2 administradores" /></div>
+                <div className="input"><KeyRound size={17} /><input maxLength={LIMITS.adminCode} value={form.adminCode} onChange={(event) => update('adminCode', event.target.value)} placeholder="Solo para los 2 administradores" /></div>
               </label>
             )}
             {error && <p className="alert">{error}</p>}
@@ -82,7 +88,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           <p className="auth-switch">
             {isRegister ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'} <Link to={isRegister ? '/login' : '/registro'}>{isRegister ? 'Inicia sesión' : 'Regístrate'}</Link>
           </p>
-          <p className="auth-note">Al entrar sonará un villancico 🎶 · puedes silenciarlo con el botón de música.</p>
+          <p className="auth-note">Al entrar sonará música navideña 🎶 · puedes quitarla con el botón de música.</p>
         </div>
       </div>
     </div>

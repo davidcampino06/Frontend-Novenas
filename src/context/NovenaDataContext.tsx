@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { attendanceApi, bingosApi, feesApi, meetingsApi, usersApi } from '../api/endpoints'
-import type { AttendanceRecord, AttendanceStatus, Bingo, Fees, Meeting, MeetingChanges, NewBingo, Role, User } from '../api/types'
+import type { AttendanceRecord, AttendanceStatus, Avatar, Bingo, DaySummary, Fees, Meeting, MeetingChanges, NewBingo, Role, User } from '../api/types'
 import { currentNovenaDay } from '../utils/dates'
 import { useAuth } from './AuthContext'
 
@@ -14,10 +14,15 @@ type NovenaData = {
   fees: Fees
   bingos: Bingo[]
   bingoTotal: number
+  bingoGoal: number
+  summary: DaySummary[]
   myAttendance: AttendanceStatus
   attendanceRecords: AttendanceRecord[]
   reload: () => Promise<void>
   updateMember: (id: string, changes: { active?: boolean; role?: Role }) => Promise<void>
+  removeMember: (id: string) => Promise<void>
+  updateMyAvatar: (avatar: Avatar | null) => Promise<void>
+  setBingoGoal: (goal: number) => Promise<void>
   updateMeeting: (day: number, changes: MeetingChanges) => Promise<void>
   setMyAttendance: (status: AttendanceStatus, day?: number) => Promise<void>
   setFeeAmount: (amount: number) => Promise<void>
@@ -30,7 +35,7 @@ const NovenaDataContext = createContext<NovenaData | null>(null)
 
 /** Carga y guarda en un solo lugar los datos que comparten todas las páginas. */
 export function NovenaDataProvider({ children }: { children: ReactNode }) {
-  const { user, isAdmin } = useAuth()
+  const { user, isAdmin, setCurrentUser } = useAuth()
   const today = currentNovenaDay()
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -38,6 +43,8 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
   const [meetings, setMeetings] = useState<Meeting[]>([])
   const [fees, setFees] = useState<Fees>({ amount: 0, paidUserIds: [] })
   const [bingos, setBingos] = useState<Bingo[]>([])
+  const [bingoGoal, setBingoGoalState] = useState(600_000)
+  const [summary, setSummary] = useState<DaySummary[]>([])
   const [myAttendance, setMyAttendanceState] = useState<AttendanceStatus>('pending')
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
 
@@ -50,7 +57,9 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     if (!user) return
     try {
-      const [usersResult, meetingsResult, feesResult, bingosResult, mine] = await Promise.all([usersApi.list(), meetingsApi.list(), feesApi.get(), bingosApi.list(), attendanceApi.mine(today)])
+      const [usersResult, meetingsResult, feesResult, bingosResult, mine, summaryResult] = await Promise.all([usersApi.list(), meetingsApi.list(), feesApi.get(), bingosApi.list(), attendanceApi.mine(today), attendanceApi.summary()])
+      setBingoGoalState(bingosResult.goal)
+      setSummary(summaryResult.summary)
       setMembers(usersResult.users)
       setMeetings(meetingsResult.meetings)
       setFees(feesResult.fees)
@@ -81,6 +90,23 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
     setMembers((current) => current.map((member) => (member.id === updated.id ? updated : member)))
   }, [])
 
+  const removeMember = useCallback(async (id: string) => {
+    await usersApi.remove(id)
+    setMembers((current) => current.filter((member) => member.id !== id))
+    setFees((current) => ({ ...current, paidUserIds: current.paidUserIds.filter((userId) => userId !== id) }))
+  }, [])
+
+  const updateMyAvatar = useCallback(
+    async (avatar: Avatar | null) => {
+      const { user: updated } = await usersApi.setMyAvatar(avatar)
+      setCurrentUser(updated)
+      setMembers((current) => current.map((member) => (member.id === updated.id ? { ...member, avatar: updated.avatar } : member)))
+    },
+    [setCurrentUser],
+  )
+
+  const setBingoGoal = useCallback(async (goal: number) => setBingoGoalState((await bingosApi.setGoal(goal)).goal), [])
+
   const updateMeeting = useCallback(async (day: number, changes: MeetingChanges) => {
     const { meeting } = await meetingsApi.update(day, changes)
     setMeetings((current) => current.map((item) => (item.day === day ? meeting : item)))
@@ -89,6 +115,7 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
   const setMyAttendance = useCallback(
     async (status: AttendanceStatus, day: number = today) => {
       const result = await attendanceApi.setMine(day, status)
+      setSummary((await attendanceApi.summary()).summary)
       if (day === today) {
         setMyAttendanceState(result.status)
         await refreshAttendance()
@@ -122,10 +149,15 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
       fees,
       bingos,
       bingoTotal: bingos.reduce((sum, bingo) => sum + bingo.amount, 0),
+      bingoGoal,
+      summary,
       myAttendance,
       attendanceRecords,
       reload,
       updateMember,
+      removeMember,
+      updateMyAvatar,
+      setBingoGoal,
       updateMeeting,
       setMyAttendance,
       setFeeAmount,
@@ -133,7 +165,7 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
       addBingo,
       deleteBingo,
     }
-  }, [loading, loadError, today, members, meetings, fees, bingos, myAttendance, attendanceRecords, reload, updateMember, updateMeeting, setMyAttendance, setFeeAmount, setFeePayment, addBingo, deleteBingo])
+  }, [loading, loadError, today, members, meetings, fees, bingos, bingoGoal, summary, myAttendance, attendanceRecords, reload, updateMember, removeMember, updateMyAvatar, setBingoGoal, updateMeeting, setMyAttendance, setFeeAmount, setFeePayment, addBingo, deleteBingo])
 
   return <NovenaDataContext.Provider value={value}>{children}</NovenaDataContext.Provider>
 }
