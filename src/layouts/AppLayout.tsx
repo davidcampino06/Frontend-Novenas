@@ -4,6 +4,7 @@ import { LogOut, RotateCw, Sparkles } from 'lucide-react'
 import { christmasMusic } from '../audio/christmasMusic'
 import MusicPlayer from '../components/effects/MusicPlayer'
 import MusicToggle from '../components/effects/MusicToggle'
+import NorthPoleBackdrop from '../components/effects/NorthPoleBackdrop'
 import UserAvatar from '../components/ui/UserAvatar'
 import Snowfall from '../components/effects/Snowfall'
 import { useAuth } from '../context/AuthContext'
@@ -46,7 +47,8 @@ export default function AppLayout() {
 
   return (
     <div className="shell">
-      <Snowfall density={0.7} />
+      <NorthPoleBackdrop />
+      <Snowfall density={0.8} />
       <header className="topbar">
         <div className="topbar-inner">
           <NavLink to="/" className="brand">

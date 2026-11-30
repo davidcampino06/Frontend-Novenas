@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { GripHorizontal, Maximize2, Minimize2, X } from 'lucide-react'
+import { EyeOff, GripHorizontal, Maximize2, Minimize2, Music2, X } from 'lucide-react'
 import { christmasMusic } from '../../audio/christmasMusic'
 
 const POS_KEY = 'novena-player-pos'
 const MIN_KEY = 'novena-player-min'
+const HIDE_KEY = 'novena-player-hidden'
 type Pos = { x: number; y: number }
 
 const readPos = (): Pos | null => {
@@ -35,6 +36,13 @@ export default function MusicPlayer() {
       return saved === null ? window.innerWidth < 600 : saved === 'true'
     } catch {
       return window.innerWidth < 600
+    }
+  })
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(HIDE_KEY) === 'true'
+    } catch {
+      return false
     }
   })
   const [pos, setPos] = useState<Pos | null>(readPos)
@@ -72,6 +80,11 @@ export default function MusicPlayer() {
       return current
     })
   }
+  function setHide(value: boolean) {
+    setHidden(value)
+    save(HIDE_KEY, value)
+  }
+
   function toggleMin() {
     setMinimized((value) => {
       save(MIN_KEY, !value)
@@ -80,7 +93,13 @@ export default function MusicPlayer() {
   }
 
   return (
-    <aside ref={boxRef} className={`music-player ${minimized ? 'minimized' : ''}`} style={pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : undefined} aria-label="Reproductor de música">
+    <aside ref={boxRef} className={`music-player ${minimized ? 'minimized' : ''} ${hidden ? 'docked' : ''}`} style={pos && !hidden ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : undefined} aria-label="Reproductor de música">
+      {hidden && (
+        <button className="music-dock-btn" onClick={() => setHide(false)} aria-label={`Mostrar el reproductor · ${track.title}`} title={`Sonando: ${track.title}. Toca para mostrar`}>
+          <span className="eq"><i /><i /><i /></span>
+          <Music2 size={14} />
+        </button>
+      )}
       <div className="music-player-bar" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} title="Arrastra para mover">
         <GripHorizontal size={16} className="grip" />
         <span className="eq"><i /><i /><i /></span>
@@ -88,7 +107,8 @@ export default function MusicPlayer() {
           <strong>{track.title}</strong>
           <small>{track.artist}</small>
         </div>
-        <button onClick={toggleMin} aria-label={minimized ? 'Agrandar' : 'Minimizar'}>{minimized ? <Maximize2 size={14} /> : <Minimize2 size={14} />}</button>
+        <button onClick={toggleMin} aria-label={minimized ? 'Agrandar' : 'Minimizar'} title={minimized ? 'Agrandar' : 'Minimizar'}>{minimized ? <Maximize2 size={14} /> : <Minimize2 size={14} />}</button>
+        <button onClick={() => setHide(true)} aria-label="Esconder en la esquina" title="Esconder en la esquina"><EyeOff size={14} /></button>
         <button onClick={() => christmasMusic.stop()} aria-label="Cerrar música"><X size={15} /></button>
       </div>
       <div className="music-player-video">

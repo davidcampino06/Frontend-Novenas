@@ -6,10 +6,10 @@
 :root {
   --bg: #0b2628;
   --bg-2: #0e3133;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-2: rgba(255, 255, 255, 0.08);
-  --line: rgba(255, 255, 255, 0.1);
-  --line-strong: rgba(255, 255, 255, 0.18);
+  --surface: rgba(8, 26, 44, 0.74);
+  --surface-2: rgba(22, 54, 78, 0.84);
+  --line: rgba(170, 225, 245, 0.14);
+  --line-strong: rgba(170, 225, 245, 0.26);
   --text: #f6f1e7;
   --muted: #a6bfb9;
   --gold: #eab84e;
@@ -30,8 +30,9 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: #08201f; }
+html { -webkit-text-size-adjust: 100%; background: #030a18; }
 body {
+  background-color: #030a18;
   margin: 0;
   min-width: 320px;
   font-family: var(--font-body);
@@ -155,8 +156,9 @@ textarea:focus { border-color: var(--gold); }
 
 /* ---------- Superficies ---------- */
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
+  background: linear-gradient(180deg, rgba(14, 38, 62, 0.9), rgba(6, 22, 38, 0.92));
   border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(200, 240, 255, 0.12), var(--shadow);
   border-radius: var(--radius);
   padding: clamp(18px, 3vw, 30px);
   box-shadow: var(--shadow);
@@ -198,9 +200,32 @@ textarea:focus { border-color: var(--gold); }
 /* ==========================================================================
    Estructura de la app
    ========================================================================== */
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.shell { position: relative; min-height: 100vh; display: flex; flex-direction: column; }
 .snowfall { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-.topbar { position: sticky; top: 0; z-index: 20; background: rgba(8, 30, 31, 0.78); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+
+/* ---------- Fondo del Polo Norte ---------- */
+.northpole { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, #030a18 0%, #081d36 60%, #0f3a55 100%); }
+.northpole svg { width: 100%; height: 100%; display: block; }
+/* oscurece la parte alta para que el texto se lea bien sobre el paisaje */
+.northpole-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 16, 24, 0.5) 0%, rgba(5, 16, 24, 0.38) 50%, rgba(5, 16, 24, 0.28) 80%, rgba(5, 16, 24, 0.4) 100%); }
+.np-star { animation: twinkle 3.4s ease-in-out infinite; }
+.np-aurora { animation: aurora 12s ease-in-out infinite alternate; transform-origin: 800px 200px; }
+.np-window { animation: window 4s ease-in-out infinite; }
+.np-smoke { animation: smoke 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes smoke { 0% { opacity: 0.2; transform: translateY(8px) scale(0.9); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(1.15); } }
+.np-glint { animation: glint 3.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes glint { 0%, 70%, 100% { opacity: 0; transform: scale(0.4); } 80% { opacity: 1; transform: scale(1.2); } }
+.np-reflect { animation: reflect 9s ease-in-out infinite alternate; }
+@keyframes reflect { from { opacity: 0.5; } to { opacity: 1; } }
+
+/* ---------- Fondo del login (foto) ---------- */
+.photo-scene { position: absolute; inset: 0; overflow: hidden; background: #0a1a33; }
+.photo-scene-motion { position: absolute; inset: 0; animation: kenburns 32s ease-in-out infinite alternate; transform-origin: 40% 45%; }
+.photo-scene-motion img, .photo-scene-motion canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.photo-scene-motion img { object-fit: cover; object-position: 50% 42%; }
+.photo-scene-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 12, 28, 0.75) 0%, rgba(4, 12, 28, 0.25) 45%, rgba(4, 12, 28, 0.15) 60%, rgba(4, 12, 28, 0.55) 100%); }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-1%, 1%); } }
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(4, 14, 28, 0.78); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #2b1d05; background: var(--gold); box-shadow: 0 6px 18px -6px rgba(234, 184, 78, 0.7); }
@@ -230,7 +255,8 @@ textarea:focus { border-color: var(--gold); }
 .page { max-width: 1180px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 32px) 70px; }
 .page-enter { animation: page-in 0.45s ease both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.footer { position: relative; z-index: 2; text-align: center; padding: 26px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
+.footer { position: relative; z-index: 2; text-align: center; padding: 26px; font-size: 0.8rem; color: #0d2f45; font-weight: 700; }
+@media (max-aspect-ratio: 4/3) { .footer { color: var(--muted); padding-bottom: calc(26px + 56vw * 0.56); } }
 .state-card { max-width: 520px; margin: 80px auto; padding: 36px; text-align: center; display: grid; justify-items: center; gap: 14px; }
 .splash { min-height: 100vh; display: grid; place-items: center; }
 .loader { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--line-strong); border-top-color: var(--gold); animation: spin 0.9s linear infinite; }
@@ -316,6 +342,12 @@ textarea:focus { border-color: var(--gold); }
 .music-player-video iframe { width: 100%; height: 100%; border: 0; display: block; }
 .music-player.minimized { width: 250px; }
 .music-player.minimized .music-player-video { width: 140px; margin: 0 0 9px 10px; border-radius: 8px; overflow: hidden; }
+/* Escondido: queda una burbuja pequeña en la esquina con la miniatura del video sonando */
+.music-player.docked { left: 14px !important; right: auto !important; bottom: 14px !important; top: auto !important; width: 76px; height: 76px; border-radius: 22px; opacity: 0.78; transition: opacity 0.2s; }
+.music-player.docked:hover { opacity: 1; }
+.music-player.docked .music-player-bar { display: none; }
+.music-player.docked .music-player-video { position: absolute; inset: 0; width: 135px; height: 76px; aspect-ratio: auto; left: -30px; margin: 0; pointer-events: none; }
+.music-dock-btn { position: absolute; inset: 0; z-index: 2; border: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 8px; color: var(--gold); background: linear-gradient(180deg, rgba(4, 14, 26, 0) 40%, rgba(4, 14, 26, 0.85)); }
 
 /* ---------- Encabezado de sección ---------- */
 .section-header { text-align: center; display: flex; flex-direction: column; align-items: center; margin-bottom: clamp(28px, 5vw, 48px); }
@@ -327,9 +359,6 @@ textarea:focus { border-color: var(--gold); }
    Login
    ========================================================================== */
 .auth { position: relative; min-height: 100vh; overflow: hidden; background: #060f1f; }
-.scene { position: absolute; inset: 0; }
-.scene svg { width: 100%; height: 100%; }
-.auth .snowfall { z-index: 1; }
 .auth-layout { position: relative; z-index: 2; min-height: 100vh; max-width: 1240px; margin: 0 auto; padding: 32px clamp(18px, 4vw, 40px); display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 40px; }
 .auth-hero { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 70px 0 120px; position: relative; }
 .auth-hero > .brand { position: absolute; top: 8px; left: 0; }
@@ -341,29 +370,9 @@ textarea:focus { border-color: var(--gold); }
 .auth-note { text-align: center; margin: 12px 0 0; font-size: 0.78rem; color: var(--muted); opacity: 0.8; }
 
 /* Animaciones de la escena */
-.scene-star { animation: twinkle 3.2s ease-in-out infinite; }
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.scene-aurora { animation: aurora 9s ease-in-out infinite alternate; transform-origin: 1400px 150px; }
 @keyframes aurora { from { opacity: 0.55; transform: translateX(-30px) skewX(-4deg); } to { opacity: 1; transform: translateX(30px) skewX(4deg); } }
-.scene-window { animation: window 4s ease-in-out infinite; }
 @keyframes window { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-.scene-flight { animation: flight 24s linear infinite; }
-@keyframes flight {
-  0% { transform: translate(-900px, 470px) rotate(-4deg); }
-  100% { transform: translate(1750px, 190px) rotate(-4deg); }
-}
-.scene-bob { animation: bob 1.4s ease-in-out infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-.scene-leg { transform-box: fill-box; transform-origin: 50% 0; }
-.scene-leg.front { animation: leg-front 0.55s ease-in-out infinite alternate; }
-.scene-leg.back { animation: leg-back 0.55s ease-in-out infinite alternate; }
-@keyframes leg-front { from { transform: rotate(-55deg); } to { transform: rotate(20deg); } }
-@keyframes leg-back { from { transform: rotate(45deg); } to { transform: rotate(-20deg); } }
-.scene-trail circle { animation: sparkle 1s ease-in-out infinite; }
-.scene-clouds.back { animation: clouds 40s ease-in-out infinite alternate; }
-.scene-clouds.front { animation: clouds 28s ease-in-out infinite alternate-reverse; }
-@keyframes clouds { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
-@keyframes sparkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
 
 /* ==========================================================================
    Inicio
@@ -414,7 +423,7 @@ textarea:focus { border-color: var(--gold); }
 .tile-arrow { position: absolute; right: 20px; top: 26px; color: var(--muted); transition: transform 0.2s, color 0.2s; }
 .tile:hover .tile-arrow { transform: translateX(4px); color: var(--gold); }
 
-.goal { margin-top: 24px; padding: 26px; border-radius: var(--radius); border: 1px dashed var(--line-strong); display: grid; gap: 14px; }
+.goal { margin-top: 24px; padding: 26px; border-radius: var(--radius); border: 1px dashed var(--line-strong); background: rgba(6, 22, 38, 0.88); display: grid; gap: 14px; }
 .goal .muted { margin: 0; font-size: 0.85rem; }
 
 /* ==========================================================================
@@ -576,6 +585,9 @@ textarea:focus { border-color: var(--gold); }
   .auth-layout { grid-template-columns: 1fr; align-content: space-between; min-height: 100svh; gap: 22px; padding-top: 24px; }
   .auth-hero { padding: 0; gap: 18px; text-align: left; }
   .auth-hero > .brand { position: static; }
+  .photo-scene-shade { background: linear-gradient(180deg, rgba(4, 12, 28, 0.6) 0%, rgba(4, 12, 28, 0.1) 35%, rgba(4, 12, 28, 0.2) 60%, rgba(4, 12, 28, 0.7) 100%); }
+  .photo-scene-motion { top: -32%; }
+  .photo-scene-motion img { object-position: 30% 45%; }
   .auth-hero .display-xl { font-size: clamp(2.6rem, 12vw, 4rem); }
   .auth-hero .lede { display: none; }
   .auth-card { justify-self: stretch; max-width: none; }
@@ -625,5 +637,5 @@ textarea:focus { border-color: var(--gold); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-  .scene-flight { animation: none; transform: translate(560px, 300px) rotate(-4deg); }
+  .photo-scene-motion { animation: none; }
 }

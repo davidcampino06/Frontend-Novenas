@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router'
 import { KeyRound, LockKeyhole, LogIn, Phone, UserRound, UserPlus } from 'lucide-react'
 import { errorMessage } from '../api/client'
 import { christmasMusic } from '../audio/christmasMusic'
-import SantaScene from '../components/effects/SantaScene'
+import PhotoScene from '../components/effects/PhotoScene'
 import Snowfall from '../components/effects/Snowfall'
 import { useAuth } from '../context/AuthContext'
 import { BrandIcon } from '../data/sections'
@@ -44,7 +44,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
   return (
     <div className="auth">
-      <SantaScene />
+      <PhotoScene />
       <Snowfall density={1} />
       <div className="auth-layout">
         <div className="auth-hero">
