@@ -54,9 +54,9 @@ export default function NotificationsCard({ compact = false }: { compact?: boole
       </div>
 
       {needsInstallForPush ? (
-        <p className="notify-hint"><Smartphone size={16} /> En iPhone primero instala la app: toca <strong>Compartir</strong> en Safari → <strong>Agregar a inicio</strong>, ábrela desde el ícono y vuelve aquí.</p>
+        <p className="notify-hint"><Smartphone size={16} /><span>En iPhone primero instala la app: toca <strong>Compartir</strong> en Safari → <strong>Agregar a inicio</strong>, ábrela desde el ícono y vuelve aquí.</span></p>
       ) : pushSupported() && Notification.permission === 'denied' ? (
-        <p className="notify-hint">Las notificaciones están bloqueadas para esta página. En el celular ve a <strong>Ajustes → Aplicaciones → Chrome (o Novena) → Notificaciones</strong>, actívalas y vuelve aquí.</p>
+        <p className="notify-hint"><BellOff size={16} /><span>Las notificaciones están bloqueadas para esta página. En el celular ve a <strong>Ajustes → Aplicaciones → Chrome (o Novena) → Notificaciones</strong>, actívalas y vuelve aquí.</span></p>
       ) : !pushSupported() ? (
         <p className="notify-hint">Este navegador no permite notificaciones. Prueba con Chrome.</p>
       ) : (
