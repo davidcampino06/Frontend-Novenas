@@ -7,6 +7,9 @@ import '@fontsource/anton/400.css'
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/fraunces'
 import './styles/theme.css'
+import { registerServiceWorker } from './utils/pwa'
+
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

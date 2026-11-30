@@ -1,20 +1,20 @@
 /**
  * Estado del reproductor de música navideña.
- * La canción se reproduce con el reproductor oficial de YouTube (video oficial publicado
- * por el artista), así que no se guarda ni se copia ningún archivo de audio en la app.
+ * Las canciones se reproducen con el reproductor oficial de YouTube (videos publicados por
+ * sus artistas o disqueras), así que la app no guarda ni copia ningún archivo de audio.
  */
 
-export const SONG = {
-  title: "Rockin' Around The Christmas Tree",
-  artist: 'Brenda Lee',
-  youtubeId: 'TFsZy9t-qDc', // Video oficial · canal BrendaLeeVEVO
-}
+export type Track = { title: string; artist: string; youtubeId: string }
+
+export const WELCOME_SONG: Track = { title: "Rockin' Around The Christmas Tree", artist: 'Brenda Lee', youtubeId: 'TFsZy9t-qDc' }
 
 const STORAGE_KEY = 'novena-music-muted'
 
+type State = { open: boolean; track: Track }
+
 class MusicPlayerState {
-  open = false
-  private listeners = new Set<(open: boolean) => void>()
+  state: State = { open: false, track: WELCOME_SONG }
+  private listeners = new Set<(state: State) => void>()
 
   private get mutedByUser(): boolean {
     try {
@@ -32,37 +32,41 @@ class MusicPlayerState {
     }
   }
 
-  subscribe(listener: (open: boolean) => void) {
+  subscribe(listener: (state: State) => void) {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
     }
   }
 
-  private set(open: boolean) {
-    this.open = open
-    for (const listener of this.listeners) listener(open)
+  private set(next: Partial<State>) {
+    this.state = { ...this.state, ...next }
+    for (const listener of this.listeners) listener(this.state)
   }
 
-  play() {
+  /** Reproduce una canción (la de bienvenida si no se indica otra). */
+  play(track: Track = this.state.track) {
     this.remember(false)
-    this.set(true)
+    this.set({ open: true, track })
   }
 
   /** Cierra el reproductor. Si lo cierra el usuario, la próxima vez no se abre solo. */
   stop(rememberMuted = true) {
     if (rememberMuted) this.remember(true)
-    this.set(false)
+    this.set({ open: false, track: WELCOME_SONG })
   }
 
   toggle() {
-    if (this.open) this.stop()
-    else this.play()
+    if (this.state.open) this.stop()
+    else this.play(WELCOME_SONG)
   }
 
-  /** Se llama justo después del clic en "Entrar": ese clic permite que el navegador reproduzca con sonido. */
-  playOnLogin() {
-    if (!this.mutedByUser) this.set(true)
+  /**
+   * Abre la canción de bienvenida salvo que el usuario la haya apagado antes.
+   * Debe llamarse dentro de un clic o toque: los navegadores no dejan sonar música sin uno.
+   */
+  autoStart() {
+    if (!this.mutedByUser && !this.state.open) this.set({ open: true, track: WELCOME_SONG })
   }
 }
 

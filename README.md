@@ -9,8 +9,12 @@ Backend: [Backend-Novenas](https://github.com/davidcampino06/Backend-Novenas)
 ## Funcionalidades
 
 - **Login animado:** cielo nocturno con luna, aurora y Santa en su trineo con renos galopando (SVG + CSS).
-- **Música navideña** al iniciar sesión: mini reproductor con el video oficial de YouTube de "Rockin' Around The Christmas Tree" (Brenda Lee).
-- **Avatares personalizados** con [DiceBear](https://www.dicebear.com) (estilo, personaje, color y gorro de Navidad).
+- **Música navideña** al entrar: reproductor flotante, arrastrable y minimizable, con videos oficiales de YouTube. En Villancicos cada canción suena en el mismo reproductor.
+- **Avatares estilo juego** (diseño propio): personaje, color, ojos, boca, accesorio navideño y fondo.
+- **Medallas** por noches de novena asistidas.
+- **App instalable (PWA)** y **notificaciones push** con recordatorio diario.
+- **Cómo llegar** con Google Maps para cada encuentro.
+- **Recordatorios personales** por WhatsApp o SMS a cada familiar.
 - **Recordatorios por WhatsApp** con los datos del encuentro y cuántos confirmaron.
 - Los administradores pueden **eliminar integrantes** y **definir la meta del bingo**.
 - **Nieve cayendo** en toda la app (se desactiva si el dispositivo pide reducir movimiento).

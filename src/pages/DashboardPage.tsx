@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ArrowRight, Clock3, MapPin, UserRound, Users } from 'lucide-react'
 import Countdown from '../components/Countdown'
+import NotificationsCard from '../components/NotificationsCard'
 import GingerbreadHouse from '../components/effects/GingerbreadHouse'
 import Emblem from '../components/ui/Emblem'
 import { useAuth } from '../context/AuthContext'
@@ -62,6 +63,8 @@ export default function DashboardPage() {
           <ArrowRight className="next-arrow" size={22} />
         </Link>
       )}
+
+      <div className="notify-slot"><NotificationsCard compact /></div>
 
       <section className="tiles" aria-label="Secciones">
         {sections

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Clock3, MapPin, MessageCircle, Pencil, Save, UserRound, Users, X } from 'lucide-react'
+import { Check, Clock3, Map, MapPin, MessageCircle, MessageSquareText, Navigation, Pencil, Save, UserRound, Users, X } from 'lucide-react'
 import { errorMessage } from '../api/client'
 import { attendanceApi } from '../api/endpoints'
 import type { AttendanceRecord, AttendanceStatus, Meeting, MeetingChanges } from '../api/types'
@@ -8,7 +8,7 @@ import UserAvatar from '../components/ui/UserAvatar'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { formatShortDate, formatTime, todayISO } from '../utils/dates'
-import { meetingReminder, openWhatsApp } from '../utils/whatsapp'
+import { mapsUrl, meetingReminder, openSms, openWhatsApp, personalReminder } from '../utils/whatsapp'
 
 const weekday = (date: string) => new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 
@@ -20,7 +20,7 @@ const statusOptions: { status: AttendanceStatus; label: string; icon: typeof Che
 const statusLabel: Record<AttendanceStatus, string> = { attending: 'Asistirá', not_attending: 'No asistirá', pending: 'Pendiente' }
 
 function MeetingEditor({ meeting, onSave }: { meeting: Meeting; onSave: (changes: MeetingChanges) => Promise<void> }) {
-  const [form, setForm] = useState<MeetingChanges>({ time: meeting.time, place: meeting.place, host: meeting.host, notes: meeting.notes })
+  const [form, setForm] = useState<MeetingChanges>({ time: meeting.time, place: meeting.place, host: meeting.host, notes: meeting.notes, address: meeting.address })
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const set = (key: keyof MeetingChanges) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value })
@@ -44,6 +44,7 @@ function MeetingEditor({ meeting, onSave }: { meeting: Meeting; onSave: (changes
       <div className="form-grid">
         <label className="field"><span>Hora</span><div className="input"><Clock3 size={16} /><input type="time" value={form.time} onChange={set('time')} /></div></label>
         <label className="field"><span>Lugar</span><div className="input"><MapPin size={16} /><input maxLength={120} value={form.place} onChange={set('place')} placeholder="Casa de la abuela" /></div></label>
+        <label className="field span-2"><span>Dirección <small>para Google Maps</small></span><div className="input"><Map size={16} /><input maxLength={200} value={form.address} onChange={set('address')} placeholder="Calle 18 # 25-30, barrio, Pasto" /></div></label>
         <label className="field span-2"><span>Responsable</span><div className="input"><UserRound size={16} /><input maxLength={120} value={form.host} onChange={set('host')} placeholder="Familia que recibe" /></div></label>
         <label className="field span-2"><span>Indicaciones</span><textarea maxLength={500} value={form.notes} onChange={set('notes')} placeholder="Qué llevar, dirección, parqueadero…" /></label>
       </div>
@@ -57,7 +58,7 @@ function MeetingEditor({ meeting, onSave }: { meeting: Meeting; onSave: (changes
 
 function DayDetail({ meeting }: { meeting: Meeting }) {
   const { isAdmin } = useAuth()
-  const { activeMembers, updateMeeting, setMyAttendance, summary } = useNovenaData()
+  const { activeMembers, updateMeeting, setMyAttendance, summary, nights } = useNovenaData()
   const confirmed = summary.find((item) => item.day === meeting.day)?.attending ?? 0
   const [status, setStatus] = useState<AttendanceStatus>('pending')
   const [records, setRecords] = useState<AttendanceRecord[]>([])
@@ -112,6 +113,9 @@ function DayDetail({ meeting }: { meeting: Meeting }) {
         </div>
       </div>
       {meeting.notes && <p className="notes">{meeting.notes}</p>}
+      {(meeting.address || meeting.place !== 'Por definir') && (
+        <a className="btn btn-ghost maps-btn" href={mapsUrl(meeting)} target="_blank" rel="noreferrer"><Navigation size={16} /> Cómo llegar{meeting.address ? ` · ${meeting.address}` : ''}</a>
+      )}
 
       <div className="rsvp">
         <p className="kicker">¿Vas a acompañarnos?</p>
@@ -136,13 +140,21 @@ function DayDetail({ meeting }: { meeting: Meeting }) {
       {isAdmin && (
         <>
           <div className="attendance-list">
-            <div className="list-head"><p className="kicker">Respuestas de la familia</p><span className="pill pill-attending">{attending} asistirán</span></div>
+            <div className="list-head"><p className="kicker">Respuestas y recordatorios</p><span className="pill pill-attending">{attending} asistirán</span></div>
+            <p className="muted small">Envía un recordatorio personal por WhatsApp o SMS a quien aún no responde.</p>
             {activeMembers.map((member) => {
               const memberStatus = statusOf(member.id)
+              const text = personalReminder(member.name, meeting)
               return (
-                <div className="row" key={member.id}>
-                  <span className="row-person"><UserAvatar name={member.name} avatar={member.avatar} size={32} />{member.name}</span>
+                <div className="row reminder-row" key={member.id}>
+                  <span className="row-person"><UserAvatar name={member.name} avatar={member.avatar} size={34} nights={nights[member.id]} /><span className="row-name">{member.name}</span></span>
                   <span className={`pill pill-${memberStatus}`}>{statusLabel[memberStatus]}</span>
+                  {member.phone && (
+                    <span className="reminder-actions">
+                      <button className="icon-pill wa" onClick={() => openWhatsApp(text, member.phone)} aria-label={`WhatsApp a ${member.name}`} title="WhatsApp"><MessageCircle size={16} /></button>
+                      <button className="icon-pill sms" onClick={() => openSms(member.phone!, text)} aria-label={`SMS a ${member.name}`} title="SMS"><MessageSquareText size={16} /></button>
+                    </span>
+                  )}
                 </div>
               )
             })}

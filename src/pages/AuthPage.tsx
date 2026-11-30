@@ -34,7 +34,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
       if (isRegister) await register(form)
       else await login({ phone: form.phone, password: form.password })
       // El clic en "Entrar" cuenta como interacción, así que el navegador deja sonar la música.
-      christmasMusic.playOnLogin()
+      christmasMusic.autoStart()
     } catch (err) {
       setError(errorMessage(err, 'No se pudo completar la solicitud.'))
     } finally {

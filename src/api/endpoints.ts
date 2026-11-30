@@ -24,6 +24,7 @@ export const attendanceApi = {
   setMine: (day: number, status: AttendanceStatus) => api<{ status: AttendanceStatus }>(`/attendance/${day}/me`, { method: 'PATCH', body: json({ status }) }),
   forDay: (day: number) => api<{ attendance: AttendanceRecord[] }>(`/attendance/${day}`),
   summary: () => api<{ summary: DaySummary[] }>('/attendance/summary'),
+  medals: () => api<{ nights: { userId: string; nights: number }[] }>('/attendance/medals'),
 }
 
 export const feesApi = {
@@ -37,4 +38,12 @@ export const bingosApi = {
   setGoal: (goal: number) => api<{ goal: number }>('/bingos/goal', { method: 'PUT', body: json({ goal }) }),
   create: (data: NewBingo) => api<{ bingo: Bingo; total: number }>('/bingos', { method: 'POST', body: json(data) }),
   remove: (id: string) => api<{ total: number }>(`/bingos/${id}`, { method: 'DELETE' }),
+}
+
+export const pushApi = {
+  publicKey: () => api<{ key: string | null }>('/push/public-key'),
+  subscribe: (subscription: PushSubscriptionJSON) => api<{ ok: boolean }>('/push/subscribe', { method: 'POST', body: json(subscription) }),
+  unsubscribe: (endpoint: string) => api<{ ok: boolean }>('/push/unsubscribe', { method: 'POST', body: json({ endpoint }) }),
+  test: () => api<{ sent: number }>('/push/test', { method: 'POST' }),
+  broadcast: (title: string, body: string) => api<{ sent: number }>('/push/broadcast', { method: 'POST', body: json({ title, body }) }),
 }

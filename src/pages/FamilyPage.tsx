@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { MessageCircle, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
+import { Megaphone, MessageCircle, Send, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { errorMessage } from '../api/client'
+import { pushApi } from '../api/endpoints'
 import type { Role, User } from '../api/types'
 import ShareButton from '../components/ShareButton'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -10,9 +11,45 @@ import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { openWhatsApp, registrationInvite } from '../utils/whatsapp'
 
+function BroadcastCard() {
+  const [title, setTitle] = useState('🎄 Aviso de la novena')
+  const [body, setBody] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function send() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const { sent } = await pushApi.broadcast(title, body)
+      setMessage(sent ? `Enviado a ${sent} ${sent === 1 ? 'dispositivo' : 'dispositivos'} ✓` : 'Nadie ha activado los recordatorios todavía.')
+      setBody('')
+    } catch (error) {
+      setMessage(errorMessage(error, 'No se pudo enviar'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card broadcast">
+      <p className="kicker"><Megaphone size={13} /> Aviso a toda la familia</p>
+      <p className="muted small">Llega como notificación al celular de quienes activaron los recordatorios.</p>
+      <div className="form-grid">
+        <label className="field"><span>Título</span><div className="input"><input maxLength={60} value={title} onChange={(event) => setTitle(event.target.value)} /></div></label>
+        <label className="field"><span>Mensaje</span><div className="input"><input maxLength={160} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Hoy llevamos buñuelos 😋" /></div></label>
+      </div>
+      <div className="editor-footer">
+        <span className="muted">{message}</span>
+        <button className="btn btn-gold" disabled={busy || !title.trim() || !body.trim()} onClick={send}><Send size={16} /> Enviar aviso</button>
+      </div>
+    </div>
+  )
+}
+
 export default function FamilyPage() {
   const { user, isAdmin } = useAuth()
-  const { members, activeMembers, updateMember, removeMember } = useNovenaData()
+  const { members, activeMembers, updateMember, removeMember, nights } = useNovenaData()
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const list = isAdmin ? members : activeMembers
@@ -59,7 +96,7 @@ export default function FamilyPage() {
       <div className="members">
         {list.map((member) => (
           <div key={member.id} className={`member card ${member.active ? '' : 'inactive'}`}>
-            <UserAvatar name={member.name} avatar={member.avatar} size={76} className={member.role === 'admin' ? 'ring-gold' : ''} />
+            <UserAvatar name={member.name} avatar={member.avatar} size={84} nights={nights[member.id]} className={member.role === 'admin' ? 'ring-gold' : ''} />
             <strong className="member-name">{member.name}{member.id === user?.id ? ' (tú)' : ''}</strong>
             <span className={`pill ${member.role === 'admin' ? 'pill-gold' : 'pill-pending'}`}>{member.role === 'admin' ? 'Administrador' : 'Participante'}</span>
             {member.phone && <small className="muted">{member.phone}</small>}
@@ -75,6 +112,7 @@ export default function FamilyPage() {
         ))}
       </div>
       {error && <p className="alert">{error}</p>}
+      {isAdmin && <BroadcastCard />}
     </div>
   )
 }

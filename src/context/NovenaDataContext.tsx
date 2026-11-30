@@ -16,6 +16,8 @@ type NovenaData = {
   bingoTotal: number
   bingoGoal: number
   summary: DaySummary[]
+  /** Noches asistidas por integrante (para las medallas). */
+  nights: Record<string, number>
   myAttendance: AttendanceStatus
   attendanceRecords: AttendanceRecord[]
   reload: () => Promise<void>
@@ -45,6 +47,7 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
   const [bingos, setBingos] = useState<Bingo[]>([])
   const [bingoGoal, setBingoGoalState] = useState(600_000)
   const [summary, setSummary] = useState<DaySummary[]>([])
+  const [nights, setNights] = useState<Record<string, number>>({})
   const [myAttendance, setMyAttendanceState] = useState<AttendanceStatus>('pending')
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
 
@@ -57,9 +60,10 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     if (!user) return
     try {
-      const [usersResult, meetingsResult, feesResult, bingosResult, mine, summaryResult] = await Promise.all([usersApi.list(), meetingsApi.list(), feesApi.get(), bingosApi.list(), attendanceApi.mine(today), attendanceApi.summary()])
+      const [usersResult, meetingsResult, feesResult, bingosResult, mine, summaryResult, medalsResult] = await Promise.all([usersApi.list(), meetingsApi.list(), feesApi.get(), bingosApi.list(), attendanceApi.mine(today), attendanceApi.summary(), attendanceApi.medals()])
       setBingoGoalState(bingosResult.goal)
       setSummary(summaryResult.summary)
+      setNights(Object.fromEntries(medalsResult.nights.map((item) => [item.userId, item.nights])))
       setMembers(usersResult.users)
       setMeetings(meetingsResult.meetings)
       setFees(feesResult.fees)
@@ -151,6 +155,7 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
       bingoTotal: bingos.reduce((sum, bingo) => sum + bingo.amount, 0),
       bingoGoal,
       summary,
+      nights,
       myAttendance,
       attendanceRecords,
       reload,
@@ -165,7 +170,7 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
       addBingo,
       deleteBingo,
     }
-  }, [loading, loadError, today, members, meetings, fees, bingos, bingoGoal, summary, myAttendance, attendanceRecords, reload, updateMember, removeMember, updateMyAvatar, setBingoGoal, updateMeeting, setMyAttendance, setFeeAmount, setFeePayment, addBingo, deleteBingo])
+  }, [loading, loadError, today, members, meetings, fees, bingos, bingoGoal, summary, nights, myAttendance, attendanceRecords, reload, updateMember, removeMember, updateMyAvatar, setBingoGoal, updateMeeting, setMyAttendance, setFeeAmount, setFeePayment, addBingo, deleteBingo])
 
   return <NovenaDataContext.Provider value={value}>{children}</NovenaDataContext.Provider>
 }

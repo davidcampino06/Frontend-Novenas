@@ -1,13 +1,20 @@
 export type Role = 'admin' | 'participant'
 export type AttendanceStatus = 'attending' | 'not_attending' | 'pending'
 
-export const AVATAR_STYLES = ['adventurer', 'avataaars', 'lorelei', 'fun-emoji', 'notionists', 'big-smile'] as const
-export type AvatarStyle = (typeof AVATAR_STYLES)[number]
-export type Avatar = { style: AvatarStyle; seed: string; bg: string; hat: boolean }
+export const AVATAR_BODIES = ['blob', 'bear', 'cat', 'bunny', 'penguin', 'monster'] as const
+export const AVATAR_ACCESSORIES = ['none', 'santa', 'reindeer', 'elf', 'crown', 'scarf', 'glasses', 'headphones'] as const
+export type Avatar = {
+  body: (typeof AVATAR_BODIES)[number]
+  color: string
+  eyes: number
+  mouth: number
+  acc: (typeof AVATAR_ACCESSORIES)[number]
+  bg: string
+}
 export type User = { id: string; name: string; role: Role; active: boolean; phone?: string; avatar: Avatar | null }
 export type DaySummary = { day: number; attending: number; notAttending: number }
-export type Meeting = { day: number; date: string; time: string; place: string; host: string; notes: string }
-export type MeetingChanges = Pick<Meeting, 'time' | 'place' | 'host' | 'notes'>
+export type Meeting = { day: number; date: string; time: string; place: string; host: string; notes: string; address: string }
+export type MeetingChanges = Pick<Meeting, 'time' | 'place' | 'host' | 'notes' | 'address'>
 export type Bingo = { id: string; number: string; date: string; amount: number; notes: string }
 export type NewBingo = Omit<Bingo, 'id'>
 export type Fees = { amount: number; paidUserIds: string[] }

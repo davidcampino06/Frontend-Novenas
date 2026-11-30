@@ -26,6 +26,17 @@ export default function AppLayout() {
     navRef.current?.querySelector('.nav-link.active')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [location.pathname])
 
+  // La música arranca con el primer toque o tecla al entrar (los navegadores no permiten sonido sin uno).
+  useEffect(() => {
+    const start = () => christmasMusic.autoStart()
+    window.addEventListener('pointerdown', start, { once: true })
+    window.addEventListener('keydown', start, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', start)
+      window.removeEventListener('keydown', start)
+    }
+  }, [])
+
   if (!user) return null
 
   function handleLogout() {

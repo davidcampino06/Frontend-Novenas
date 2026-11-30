@@ -1,26 +1,19 @@
 import type { Avatar } from '../../api/types'
-import AvatarImage from './AvatarImage'
 import { initials } from '../../utils/names'
+import AvatarSvg from '../avatar/AvatarSvg'
+import { medalFor } from '../../utils/medals'
 
-/** Gorro de Navidad dibujado encima del avatar. */
-function SantaHat() {
+type UserAvatarProps = { name: string; avatar: Avatar | null | undefined; size?: number; className?: string; nights?: number }
+
+/** Avatar del usuario: su personaje si lo creó, o sus iniciales. Muestra su medalla si tiene. */
+export default function UserAvatar({ name, avatar, size = 40, className = '', nights }: UserAvatarProps) {
+  // Los avatares guardados con el formato anterior se ignoran.
+  const valid = avatar && 'body' in avatar ? avatar : null
+  const medal = nights ? medalFor(nights) : null
   return (
-    <svg className="santa-hat" viewBox="0 0 100 70" aria-hidden="true">
-      <path d="M14 52 C20 20 52 2 80 14 C88 18 92 30 90 40 L84 38 C80 26 66 22 56 30 C46 38 40 48 38 56 Z" fill="#d63b4a" />
-      <circle cx="88" cy="42" r="9" fill="#fbf7ef" />
-      <rect x="6" y="48" width="64" height="16" rx="8" fill="#fbf7ef" transform="rotate(-8 38 56)" />
-    </svg>
-  )
-}
-
-type UserAvatarProps = { name: string; avatar: Avatar | null | undefined; size?: number; className?: string }
-
-/** Avatar del usuario: su personaje si lo creó, o sus iniciales. */
-export default function UserAvatar({ name, avatar, size = 40, className = '' }: UserAvatarProps) {
-  return (
-    <span className={`user-avatar ${className}`} style={{ width: size, height: size, fontSize: size * 0.34 }}>
-      {avatar ? <AvatarImage avatar={avatar} fallback={<span className="user-avatar-initials">{initials(name)}</span>} /> : <span className="user-avatar-initials">{initials(name)}</span>}
-      {avatar?.hat && <SantaHat />}
+    <span className={`user-avatar ${valid ? 'has-art' : ''} ${className}`} style={{ width: size, height: size, fontSize: size * 0.34 }}>
+      {valid ? <AvatarSvg avatar={valid} /> : <span className="user-avatar-initials">{initials(name)}</span>}
+      {medal && <span className="medal-badge" title={`${medal.name} · ${nights} ${nights === 1 ? 'noche' : 'noches'}`} style={{ fontSize: Math.max(size * 0.26, 11) }}>{medal.emoji}</span>}
     </span>
   )
 }
