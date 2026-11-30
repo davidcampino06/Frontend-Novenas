@@ -668,3 +668,6 @@ textarea:focus { border-color: var(--gold); }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .photo-scene-motion { animation: none; }
 }
+
+.reader-songs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.reader-songs .btn { white-space: normal; text-align: left; }

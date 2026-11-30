@@ -1,16 +1,20 @@
-import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Type } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, Pause, Play, Type } from 'lucide-react'
+import { christmasMusic } from '../audio/christmasMusic'
+import { songs } from '../data/songs'
 import SectionHeader from '../components/ui/SectionHeader'
 import { useNovenaData } from '../context/NovenaDataContext'
-import { basicPrayers, commonPrayers, considerations, gozos, type NovenaSection } from '../data/novenaContent'
+import { basicPrayers, commonPrayers, considerations, gozos, opening, type NovenaSection } from '../data/novenaContent'
 
 const steps: { id: NovenaSection; label: string }[] = [
+  { id: 'opening', label: 'Señal de la cruz' },
   { id: 'initial', label: 'Oración inicial' },
   { id: 'day', label: 'Consideración' },
   { id: 'mary', label: 'A la Virgen' },
   { id: 'jose', label: 'A San José' },
   { id: 'gozos', label: 'Gozos' },
   { id: 'child', label: 'Al Niño Jesús' },
+  { id: 'songs', label: 'Villancicos' },
 ]
 
 const FONT_KEY = 'novena-font-large'
@@ -31,6 +35,8 @@ export default function NovenaPage() {
   const [day, setDay] = useState(today)
   const [step, setStep] = useState(0)
   const [large, setLarge] = useState(readFont)
+  const [player, setPlayer] = useState(christmasMusic.state)
+  useEffect(() => christmasMusic.subscribe(setPlayer), [])
   const current = steps[step]!
   const consideration = considerations.find((item) => item.day === day) ?? considerations[0]!
   const prayer = current.id === 'initial' || current.id === 'mary' || current.id === 'jose' || current.id === 'child' ? commonPrayers[current.id] : null
@@ -73,6 +79,15 @@ export default function NovenaPage() {
           <p className="kicker">Paso {step + 1} de {steps.length}</p>
           <button className={`btn btn-ghost btn-sm ${large ? 'on' : ''}`} onClick={toggleFont}><Type size={15} /> Letra grande</button>
         </div>
+        {current.id === 'opening' && (
+          <>
+            <h2 className="reader-title">{opening.title}</h2>
+            <p className="reader-note">Todos se persignan:</p>
+            <p>{opening.cross}</p>
+            <p className="reader-note">Acto de contrición:</p>
+            <p>{opening.contrition}</p>
+          </>
+        )}
         {current.id === 'day' && <><h2 className="reader-title">{consideration.title}</h2><Paragraphs text={consideration.text} /></>}
         {prayer && (
           <>
@@ -96,6 +111,22 @@ export default function NovenaPage() {
                 {index < gozos.length - 1 && <p className="gozo-chorus">Ven, ven, ven a nuestras almas.<br />Ven, no tardes tanto.</p>}
               </div>
             ))}
+          </>
+        )}
+        {current.id === 'songs' && (
+          <>
+            <h2 className="reader-title">Villancicos</h2>
+            <p>Para cerrar, a cantar en familia. Toca uno y suena en el reproductor flotante.</p>
+            <div className="reader-songs">
+              {songs.map((song) => {
+                const playing = player.open && player.track.youtubeId === song.youtubeId
+                return (
+                  <button key={song.youtubeId} className={`btn ${playing ? 'btn-gold' : 'btn-ghost'} btn-sm`} onClick={() => (playing ? christmasMusic.stop(false) : christmasMusic.play(song))}>
+                    {playing ? <Pause size={14} /> : <Play size={14} />} {song.title}
+                  </button>
+                )
+              })}
+            </div>
           </>
         )}
         <div className="reader-nav">
