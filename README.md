@@ -2,18 +2,19 @@
 
 Aplicación web para vivir la novena de aguinaldos en familia: calendario de los nueve encuentros, lectura de la novena día por día, villancicos, confirmación de asistencia, cuota de la cena de Nochebuena y ahorro de bingos.
 
-**Stack:** React 19 · TypeScript · Vite · React Router · Lucide Icons
+**Stack:** React 19 · TypeScript · Vite · React Router · Lucide Icons · Fuentes Anton, Plus Jakarta Sans y Fraunces
 
 Backend: [Backend-Novenas](https://github.com/davidcampino06/Backend-Novenas)
 
 ## Funcionalidades
 
-- Registro e inicio de sesión con teléfono y contraseña; roles de administrador y participante.
-- **Resumen:** cuenta regresiva hasta el 16 de diciembre; durante la novena, el día que toca hoy.
-- **Calendario:** los administradores configuran hora, lugar, responsable e indicaciones de cada noche.
-- **Novena:** oraciones, consideración de cada día y gozos, con modo de texto grande.
-- **Familia:** integrantes, asistencia del día, cuotas pagadas, bingos y permisos (admins).
-- Fechas calculadas siempre en hora de Colombia y diseño adaptado a celular.
+- **Login animado:** cielo nocturno con luna, aurora y Santa en su trineo con renos galopando (SVG + CSS).
+- **Música navideña** al iniciar sesión, generada en el navegador con la Web Audio API (melodía de dominio público), con botón para silenciar.
+- **Nieve cayendo** en toda la app (se desactiva si el dispositivo pide reducir movimiento).
+- **Secciones independientes**, cada una con su emblema: Inicio, Días de novena, Novena, Cuota familiar, Bingo, Villancicos y Familia.
+- **Días de novena:** los 9 encuentros; en cada día se confirma la asistencia y los administradores editan lugar, hora y responsable.
+- **Novena paso a paso:** oración inicial, consideración del día, oraciones, gozos y modo de letra grande.
+- Fechas siempre en hora de Colombia y diseño adaptado a celular.
 
 ## Estructura
 
@@ -23,7 +24,8 @@ src/
 ├── context/      # Sesión (AuthContext) y datos compartidos (NovenaDataContext)
 ├── layouts/      # Barra lateral y encabezado
 ├── pages/        # Una página por ruta
-├── components/   # Componentes reutilizables (family/ para la sección Familia)
+├── audio/        # Música navideña (Web Audio API)
+├── components/   # effects/ (nieve, escena de Santa, casita) y ui/ (emblemas, encabezados)
 ├── data/         # Textos de la novena y lista de villancicos
 ├── utils/        # Fechas, formato de dinero, nombres
 └── styles/
@@ -34,9 +36,11 @@ src/
 | Ruta | Página |
 |---|---|
 | `/login`, `/registro` | Acceso |
-| `/` | Resumen |
-| `/calendario` | Calendario |
+| `/` | Inicio |
+| `/calendario` | Días de novena |
 | `/novena` | Lectura de la novena |
+| `/cuota` | Cuota familiar |
+| `/bingo` | Bingo |
 | `/villancicos` | Villancicos |
 | `/familia` | Familia |
 

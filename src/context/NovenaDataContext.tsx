@@ -19,7 +19,7 @@ type NovenaData = {
   reload: () => Promise<void>
   updateMember: (id: string, changes: { active?: boolean; role?: Role }) => Promise<void>
   updateMeeting: (day: number, changes: MeetingChanges) => Promise<void>
-  setMyAttendance: (status: AttendanceStatus) => Promise<void>
+  setMyAttendance: (status: AttendanceStatus, day?: number) => Promise<void>
   setFeeAmount: (amount: number) => Promise<void>
   setFeePayment: (userId: string, paid: boolean) => Promise<void>
   addBingo: (data: NewBingo) => Promise<void>
@@ -87,10 +87,12 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setMyAttendance = useCallback(
-    async (status: AttendanceStatus) => {
-      const result = await attendanceApi.setMine(today, status)
-      setMyAttendanceState(result.status)
-      await refreshAttendance()
+    async (status: AttendanceStatus, day: number = today) => {
+      const result = await attendanceApi.setMine(day, status)
+      if (day === today) {
+        setMyAttendanceState(result.status)
+        await refreshAttendance()
+      }
     },
     [today, refreshAttendance],
   )

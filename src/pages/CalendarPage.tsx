@@ -1,44 +1,34 @@
-import { useState } from 'react'
-import { CalendarDays, Check, Clock3, MapPin, Save, Users } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Check, Clock3, MapPin, Pencil, Save, UserRound, X } from 'lucide-react'
 import { errorMessage } from '../api/client'
-import type { Meeting, MeetingChanges } from '../api/types'
-import PageTitle from '../components/PageTitle'
+import { attendanceApi } from '../api/endpoints'
+import type { AttendanceRecord, AttendanceStatus, Meeting, MeetingChanges } from '../api/types'
+import SectionHeader from '../components/ui/SectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { formatShortDate, formatTime, todayISO } from '../utils/dates'
 
-const toForm = (meeting?: Meeting): MeetingChanges => ({ time: meeting?.time ?? '19:00', place: meeting?.place ?? '', host: meeting?.host ?? '', notes: meeting?.notes ?? '' })
+const weekday = (date: string) => new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 
-function ParticipantCalendar({ meetings }: { meetings: Meeting[] }) {
-  const today = todayISO()
-  return (
-    <div className="participant-calendar-list">
-      {meetings.map((meeting) => (
-        <article className={`participant-calendar-card ${meeting.date === today ? 'today' : ''}`} key={meeting.day}>
-          <div className="calendar-manager-number">{meeting.day}</div>
-          <div>
-            <p className="eyebrow">DÍA {meeting.day} · {formatShortDate(meeting.date)}{meeting.date === today ? ' · HOY' : ''}</p>
-            <h3>{meeting.place}</h3>
-            <p><Clock3 size={14} /> {formatTime(meeting.time)} <span>·</span> <Users size={14} /> {meeting.host}</p>
-            {meeting.notes && <small>{meeting.notes}</small>}
-          </div>
-        </article>
-      ))}
-    </div>
-  )
-}
+const statusOptions: { status: AttendanceStatus; label: string; icon: typeof Check }[] = [
+  { status: 'attending', label: 'Asistiré', icon: Check },
+  { status: 'not_attending', label: 'No podré', icon: X },
+  { status: 'pending', label: 'Aún no sé', icon: Clock3 },
+]
+const statusLabel: Record<AttendanceStatus, string> = { attending: 'Asistirá', not_attending: 'No asistirá', pending: 'Pendiente' }
 
-function MeetingForm({ meeting, onSave }: { meeting: Meeting; onSave: (day: number, changes: MeetingChanges) => Promise<void> }) {
-  const [form, setForm] = useState<MeetingChanges>(() => toForm(meeting))
-  const [message, setMessage] = useState('')
+function MeetingEditor({ meeting, onSave }: { meeting: Meeting; onSave: (changes: MeetingChanges) => Promise<void> }) {
+  const [form, setForm] = useState<MeetingChanges>({ time: meeting.time, place: meeting.place, host: meeting.host, notes: meeting.notes })
   const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const set = (key: keyof MeetingChanges) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value })
 
   async function save() {
     setSaving(true)
     setMessage('')
     try {
-      await onSave(meeting.day, form)
-      setMessage('Día actualizado')
+      await onSave(form)
+      setMessage('Guardado ✓')
     } catch (error) {
       setMessage(errorMessage(error, 'No se pudo guardar'))
     } finally {
@@ -46,62 +36,137 @@ function MeetingForm({ meeting, onSave }: { meeting: Meeting; onSave: (day: numb
     }
   }
 
-  const field = (key: keyof MeetingChanges) => ({ value: form[key], onChange: (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value }) })
-
   return (
-    <section className="panel meeting-editor">
-      <div className="panel-heading">
-        <div><p className="eyebrow">CONFIGURAR ENCUENTRO</p><h3>Día {meeting.day} · {formatShortDate(meeting.date)}</h3></div>
-        <CalendarDays size={20} className="panel-heading-icon" />
+    <div className="editor">
+      <p className="kicker"><Pencil size={13} /> Editar encuentro</p>
+      <div className="form-grid">
+        <label className="field"><span>Hora</span><div className="input"><Clock3 size={16} /><input type="time" value={form.time} onChange={set('time')} /></div></label>
+        <label className="field"><span>Lugar</span><div className="input"><MapPin size={16} /><input maxLength={120} value={form.place} onChange={set('place')} placeholder="Casa de la abuela" /></div></label>
+        <label className="field span-2"><span>Responsable</span><div className="input"><UserRound size={16} /><input maxLength={120} value={form.host} onChange={set('host')} placeholder="Familia que recibe" /></div></label>
+        <label className="field span-2"><span>Indicaciones</span><textarea maxLength={500} value={form.notes} onChange={set('notes')} placeholder="Qué llevar, dirección, parqueadero…" /></label>
       </div>
-      <div className="meeting-editor-fields">
-        <label><span>Hora</span><div className="meeting-input-icon"><Clock3 size={15} /><input type="time" required {...field('time')} /></div></label>
-        <label><span>Lugar</span><div className="meeting-input-icon"><MapPin size={15} /><input maxLength={120} {...field('place')} placeholder="Casa familiar" /></div></label>
-        <label><span>Responsable</span><div className="meeting-input-icon"><Users size={15} /><input maxLength={120} {...field('host')} placeholder="Nombre o familia" /></div></label>
-        <label className="meeting-notes"><span>Indicaciones especiales</span><textarea maxLength={500} {...field('notes')} placeholder="Qué llevar, parqueadero, dirección..." /></label>
+      <div className="editor-footer">
+        <span className="muted">{message}</span>
+        <button className="btn btn-gold" disabled={saving} onClick={save}><Save size={16} /> {saving ? 'Guardando…' : 'Guardar'}</button>
       </div>
-      <div className="meeting-editor-footer">
-        <span className="fee-message">{message}</span>
-        <button className="primary-button" disabled={saving} onClick={save}><Save size={15} /> {saving ? 'Guardando...' : 'Guardar cambios'}</button>
-      </div>
-    </section>
-  )
-}
-
-function MeetingEditor({ meetings, onSave, initialDay }: { meetings: Meeting[]; onSave: (day: number, changes: MeetingChanges) => Promise<void>; initialDay: number }) {
-  const [selectedDay, setSelectedDay] = useState(initialDay)
-  const selected = meetings.find((meeting) => meeting.day === selectedDay)
-
-  return (
-    <div className="calendar-manager-layout">
-      <div className="calendar-manager-list">
-        {meetings.map((meeting) => (
-          <button className={`calendar-manager-day ${selectedDay === meeting.day ? 'selected' : ''}`} key={meeting.day} onClick={() => setSelectedDay(meeting.day)}>
-            <span className="calendar-manager-number">{meeting.day}</span>
-            <span><strong>{formatShortDate(meeting.date)}</strong><small>{meeting.host}</small></span>
-            <span className="calendar-manager-place"><MapPin size={13} />{meeting.place}</span>
-          </button>
-        ))}
-      </div>
-      {/* key: al cambiar de día el formulario se reinicia con los datos de ese día */}
-      {selected && <MeetingForm key={selected.day} meeting={selected} onSave={onSave} />}
     </div>
   )
 }
 
-export default function CalendarPage() {
+function DayDetail({ meeting }: { meeting: Meeting }) {
   const { isAdmin } = useAuth()
-  const { meetings, today, updateMeeting } = useNovenaData()
+  const { activeMembers, updateMeeting, setMyAttendance } = useNovenaData()
+  const [status, setStatus] = useState<AttendanceStatus>('pending')
+  const [records, setRecords] = useState<AttendanceRecord[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    try {
+      const mine = await attendanceApi.mine(meeting.day)
+      setStatus(mine.status)
+      if (isAdmin) setRecords((await attendanceApi.forDay(meeting.day)).attendance)
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }, [meeting.day, isAdmin])
+
+  // Cargar la asistencia del día seleccionado (dato del servidor).
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    void load()
+  }, [load])
+
+  async function choose(next: AttendanceStatus) {
+    setBusy(true)
+    setError('')
+    try {
+      await setMyAttendance(next, meeting.day)
+      setStatus(next)
+      if (isAdmin) setRecords((await attendanceApi.forDay(meeting.day)).attendance)
+    } catch (err) {
+      setError(errorMessage(err, 'No se pudo guardar tu respuesta.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const statusOf = (userId: string): AttendanceStatus => records.find((record) => record.userId === userId)?.status ?? 'pending'
+  const attending = activeMembers.filter((member) => statusOf(member.id) === 'attending').length
+
+  return (
+    <article className="day-detail card">
+      <div className="day-detail-head">
+        <div className="day-badge"><small>Día</small><strong>{meeting.day}</strong></div>
+        <div>
+          <p className="kicker">{weekday(meeting.date)} · {formatShortDate(meeting.date)}</p>
+          <h2 className="display-md">{meeting.place}</h2>
+          <div className="meta">
+            <span><Clock3 size={15} /> {formatTime(meeting.time)}</span>
+            <span><UserRound size={15} /> {meeting.host}</span>
+          </div>
+        </div>
+      </div>
+      {meeting.notes && <p className="notes">{meeting.notes}</p>}
+
+      <div className="rsvp">
+        <p className="kicker">¿Vas a acompañarnos?</p>
+        <div className="segmented">
+          {statusOptions.map(({ status: option, label, icon: Icon }) => (
+            <button key={option} disabled={busy} className={`seg seg-${option} ${status === option ? 'selected' : ''}`} onClick={() => choose(option)}>
+              <Icon size={16} /> {label}
+            </button>
+          ))}
+        </div>
+        {error && <p className="alert">{error}</p>}
+      </div>
+
+      {isAdmin && (
+        <>
+          <div className="attendance-list">
+            <div className="list-head"><p className="kicker">Respuestas de la familia</p><span className="pill pill-attending">{attending} asistirán</span></div>
+            {activeMembers.map((member) => {
+              const memberStatus = statusOf(member.id)
+              return (
+                <div className="row" key={member.id}>
+                  <span>{member.name}</span>
+                  <span className={`pill pill-${memberStatus}`}>{statusLabel[memberStatus]}</span>
+                </div>
+              )
+            })}
+          </div>
+          <MeetingEditor key={meeting.day} meeting={meeting} onSave={(changes) => updateMeeting(meeting.day, changes)} />
+        </>
+      )}
+    </article>
+  )
+}
+
+export default function CalendarPage() {
+  const { meetings, today } = useNovenaData()
+  const [selectedDay, setSelectedDay] = useState(today)
+  const todayDate = todayISO()
+  const selected = meetings.find((meeting) => meeting.day === selectedDay)
 
   return (
     <div className="page">
-      <PageTitle
-        eyebrow="CALENDARIO FAMILIAR"
-        title="Los nueve encuentros"
-        copy={isAdmin ? 'Selecciona un día para configurar sus datos. Las fechas van del 16 al 24 de diciembre.' : 'Consulta las fechas, lugares y responsables de cada noche.'}
-        action={isAdmin ? <span className="admin-edit-label"><Check size={14} /> Modo administrador</span> : undefined}
-      />
-      {isAdmin ? <MeetingEditor meetings={meetings} onSave={updateMeeting} initialDay={today} /> : <ParticipantCalendar meetings={meetings} />}
+      <SectionHeader sectionKey="calendario" subtitle="Del 16 al 24 de diciembre. Toca un día para ver los detalles y confirmar si vas." />
+      <div className="days-grid">
+        {meetings.map((meeting) => {
+          const past = meeting.date < todayDate
+          const isToday = meeting.date === todayDate
+          return (
+            <button key={meeting.day} className={`day-card ${selectedDay === meeting.day ? 'selected' : ''} ${isToday ? 'today' : ''} ${past ? 'past' : ''}`} onClick={() => setSelectedDay(meeting.day)}>
+              <span className="day-num">{meeting.day}</span>
+              <span className="day-date">{formatShortDate(meeting.date)}</span>
+              <span className="day-place">{meeting.place}</span>
+              <span className="day-host">{meeting.host}</span>
+              {isToday && <span className="day-flag">Hoy</span>}
+            </button>
+          )
+        })}
+      </div>
+      {selected && <DayDetail key={selected.day} meeting={selected} />}
     </div>
   )
 }

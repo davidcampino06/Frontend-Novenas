@@ -5,7 +5,9 @@ import AppLayout from './layouts/AppLayout'
 import AuthPage from './pages/AuthPage'
 import CalendarPage from './pages/CalendarPage'
 import DashboardPage from './pages/DashboardPage'
+import BingoPage from './pages/BingoPage'
 import FamilyPage from './pages/FamilyPage'
+import FeesPage from './pages/FeesPage'
 import NotFoundPage from './pages/NotFoundPage'
 import NovenaPage from './pages/NovenaPage'
 import SongsPage from './pages/SongsPage'
@@ -14,7 +16,7 @@ import SongsPage from './pages/SongsPage'
 function ProtectedRoute() {
   const { user, ready } = useAuth()
   const location = useLocation()
-  if (!ready) return <div className="auth-loading">Preparando tu novena...</div>
+  if (!ready) return <div className="splash"><span className="loader" /></div>
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />
   return (
     <NovenaDataProvider>
@@ -25,7 +27,7 @@ function ProtectedRoute() {
 
 export default function App() {
   const { ready } = useAuth()
-  if (!ready) return <div className="auth-loading">Preparando tu novena...</div>
+  if (!ready) return <div className="splash"><span className="loader" /></div>
 
   return (
     <Routes>
@@ -36,6 +38,8 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="calendario" element={<CalendarPage />} />
           <Route path="novena" element={<NovenaPage />} />
+          <Route path="cuota" element={<FeesPage />} />
+          <Route path="bingo" element={<BingoPage />} />
           <Route path="villancicos" element={<SongsPage />} />
           <Route path="familia" element={<FamilyPage />} />
           <Route path="*" element={<NotFoundPage />} />

@@ -1,8 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
-import { Gift, LockKeyhole, LogIn, Phone, Sparkles, UserPlus } from 'lucide-react'
+import { KeyRound, LockKeyhole, LogIn, Phone, UserRound, UserPlus } from 'lucide-react'
 import { errorMessage } from '../api/client'
+import { christmasMusic } from '../audio/christmasMusic'
+import SantaScene from '../components/effects/SantaScene'
+import Snowfall from '../components/effects/Snowfall'
 import { useAuth } from '../context/AuthContext'
+import { BrandIcon } from '../data/sections'
 
 type Mode = 'login' | 'register'
 
@@ -23,6 +27,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     try {
       if (isRegister) await register(form)
       else await login({ phone: form.phone, password: form.password })
+      // El clic en "Entrar" cuenta como interacción, así que el navegador deja sonar la música.
+      christmasMusic.playOnLogin()
     } catch (err) {
       setError(errorMessage(err, 'No se pudo completar la solicitud.'))
     } finally {
@@ -31,40 +37,52 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="auth-screen">
-      <div className="auth-illustration">
-        <div className="auth-sparkle">✦</div>
-        <div className="auth-tree" />
-        <div className="auth-copy">
-          <p className="eyebrow">UN ESPACIO PARA LOS NUESTROS</p>
-          <h1>La Navidad<br /><em>se vive juntos.</em></h1>
-          <p>Organiza cada encuentro, comparte la novena y mantén a toda la familia conectada.</p>
+    <div className="auth">
+      <SantaScene />
+      <Snowfall density={1} />
+      <div className="auth-layout">
+        <div className="auth-hero">
+          <div className="brand brand-light">
+            <span className="brand-mark"><BrandIcon size={18} strokeWidth={2.4} /></span>
+            <span className="brand-text">NOVENA<em>familiar</em></span>
+          </div>
+          <h1 className="display-xl">La Navidad<br /><span>se vive</span><br />juntos</h1>
+          <p className="lede">Nueve noches para rezar, cantar y compartir. Organiza cada encuentro y mantén a toda la familia conectada.</p>
         </div>
-      </div>
-      <div className="auth-panel">
-        <div className="auth-brand"><div className="brand-mark"><Gift size={21} /></div><div><strong>Novena</strong><span>familiar</span></div></div>
-        <div className="auth-form-wrap">
-          <p className="eyebrow">{isRegister ? 'CREAR CUENTA' : 'BIENVENIDO DE NUEVO'}</p>
-          <h2>{isRegister ? 'Únete a la familia' : 'Inicia sesión'}</h2>
-          <p className="auth-muted">{isRegister ? 'Regístrate con tus datos reales para entrar a la novena.' : 'Ingresa con el teléfono y contraseña que registraste.'}</p>
-          <form onSubmit={submit}>
+
+        <div className="auth-card">
+          <p className="kicker">{isRegister ? 'Crear cuenta' : 'Bienvenido de nuevo'}</p>
+          <h2 className="display-md">{isRegister ? 'Únete a la familia' : 'Inicia sesión'}</h2>
+          <form onSubmit={submit} className="form">
             {isRegister && (
-              <label><span>Nombre completo</span><div className="input-wrap"><UserPlus size={16} /><input required autoComplete="name" maxLength={80} value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="Ej. Ana Campiño" /></div></label>
+              <label className="field">
+                <span>Nombre completo</span>
+                <div className="input"><UserRound size={17} /><input required autoComplete="name" maxLength={80} value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="Ana Campiño" /></div>
+              </label>
             )}
-            <label><span>Número de teléfono</span><div className="input-wrap"><Phone size={16} /><input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} placeholder="300 000 0000" /></div></label>
-            <label><span>Contraseña</span><div className="input-wrap"><LockKeyhole size={16} /><input required minLength={isRegister ? 6 : 1} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder="Mínimo 6 caracteres" /></div></label>
+            <label className="field">
+              <span>Teléfono</span>
+              <div className="input"><Phone size={17} /><input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} placeholder="300 000 0000" /></div>
+            </label>
+            <label className="field">
+              <span>Contraseña</span>
+              <div className="input"><LockKeyhole size={17} /><input required minLength={isRegister ? 6 : 1} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder="Mínimo 6 caracteres" /></div>
+            </label>
             {isRegister && (
-              <label><span>Código de administrador <small>Opcional</small></span><div className="input-wrap"><Sparkles size={16} /><input value={form.adminCode} onChange={(event) => update('adminCode', event.target.value)} placeholder="Solo para las 2 personas admin" /></div></label>
+              <label className="field">
+                <span>Código de administrador <small>opcional</small></span>
+                <div className="input"><KeyRound size={17} /><input value={form.adminCode} onChange={(event) => update('adminCode', event.target.value)} placeholder="Solo para los 2 administradores" /></div>
+              </label>
             )}
-            {error && <p className="auth-error">{error}</p>}
-            <button type="submit" className="primary-button auth-submit" disabled={loading}>
-              {loading ? 'Un momento...' : isRegister ? <><UserPlus size={16} /> Crear mi cuenta</> : <><LogIn size={16} /> Entrar a mi novena</>}
+            {error && <p className="alert">{error}</p>}
+            <button type="submit" className="btn btn-gold btn-block" disabled={loading}>
+              {loading ? 'Un momento…' : isRegister ? <><UserPlus size={18} /> Crear mi cuenta</> : <><LogIn size={18} /> Entrar a mi novena</>}
             </button>
           </form>
           <p className="auth-switch">
-            {isRegister ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes cuenta?'} <Link to={isRegister ? '/login' : '/registro'}>{isRegister ? 'Inicia sesión' : 'Regístrate'}</Link>
+            {isRegister ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'} <Link to={isRegister ? '/login' : '/registro'}>{isRegister ? 'Inicia sesión' : 'Regístrate'}</Link>
           </p>
-          <p className="auth-note">Las cuentas nuevas entran como participantes. Solo dos cuentas pueden usar el código de administrador.</p>
+          <p className="auth-note">Al entrar sonará un villancico 🎶 · puedes silenciarlo con el botón de música.</p>
         </div>
       </div>
     </div>

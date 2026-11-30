@@ -22,7 +22,7 @@ export default function ShareButton() {
   }
 
   return (
-    <button className="primary-button share-registration-button" onClick={share}>
+    <button className="btn btn-gold" onClick={share}>
       {copied ? <><Check size={16} /> Enlace copiado</> : <><Share2 size={16} /> Compartir registro</>}
     </button>
   )

@@ -1,21 +1,20 @@
 import { useState } from 'react'
-import { ChevronRight, Music2, Sparkles } from 'lucide-react'
-import PageTitle from '../components/PageTitle'
+import { ChevronLeft, ChevronRight, Type } from 'lucide-react'
+import SectionHeader from '../components/ui/SectionHeader'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { commonPrayers, considerations, gozos, type NovenaSection } from '../data/novenaContent'
 
-const sections: { id: NovenaSection; label: string }[] = [
+const steps: { id: NovenaSection; label: string }[] = [
   { id: 'initial', label: 'Oración inicial' },
-  { id: 'day', label: 'Consideración del día' },
-  { id: 'mary', label: 'Oración a María' },
-  { id: 'jose', label: 'Oración a San José' },
+  { id: 'day', label: 'Consideración' },
+  { id: 'mary', label: 'A la Virgen' },
+  { id: 'jose', label: 'A San José' },
   { id: 'gozos', label: 'Gozos' },
-  { id: 'child', label: 'Oración al Niño Jesús' },
+  { id: 'child', label: 'Al Niño Jesús' },
 ]
 
 const FONT_KEY = 'novena-font-large'
-
-function readFontPreference() {
+const readFont = () => {
   try {
     return localStorage.getItem(FONT_KEY) === '1'
   } catch {
@@ -23,79 +22,79 @@ function readFontPreference() {
   }
 }
 
-function TextParagraphs({ text }: { text: string }) {
+function Paragraphs({ text }: { text: string }) {
   return <>{text.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}</>
 }
 
 export default function NovenaPage() {
   const { today } = useNovenaData()
-  const [selectedDay, setSelectedDay] = useState(today)
-  const [selectedSection, setSelectedSection] = useState<NovenaSection>('initial')
-  const [fontLarge, setFontLarge] = useState(readFontPreference)
+  const [day, setDay] = useState(today)
+  const [step, setStep] = useState(0)
+  const [large, setLarge] = useState(readFont)
+  const current = steps[step]!
+  const consideration = considerations.find((item) => item.day === day) ?? considerations[0]!
+  const prayer = current.id === 'initial' || current.id === 'mary' || current.id === 'jose' || current.id === 'child' ? commonPrayers[current.id] : null
 
   function toggleFont() {
-    const next = !fontLarge
-    setFontLarge(next)
+    const next = !large
+    setLarge(next)
     try {
       localStorage.setItem(FONT_KEY, next ? '1' : '0')
     } catch {
-      // Sin almacenamiento disponible: la preferencia dura solo esta visita.
+      // Sin almacenamiento disponible.
     }
   }
 
-  const consideration = considerations.find((item) => item.day === selectedDay) ?? considerations[0]!
-  const prayer = selectedSection === 'initial' || selectedSection === 'mary' || selectedSection === 'jose' || selectedSection === 'child' ? commonPrayers[selectedSection] : null
-  const sectionIndex = sections.findIndex((item) => item.id === selectedSection)
-  const nextSection = sections[sectionIndex + 1]
+  function go(to: number) {
+    setStep(to)
+    document.querySelector('.reader')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
-    <div className={`page reading-page ${fontLarge ? 'font-large' : ''}`}>
-      <PageTitle
-        eyebrow={`LECTURA · DÍA ${selectedDay}`}
-        title="Novena familiar"
-        copy="Lee juntos el contenido tradicional de cada día, en orden."
-        action={<button className={`outline-button ${fontLarge ? 'selected' : ''}`} onClick={toggleFont}><Sparkles size={16} /> Texto grande</button>}
-      />
-      <div className="novena-day-picker">
-        <span className="eyebrow">SELECCIONA EL DÍA</span>
-        <div>
-          {considerations.map((item) => (
-            <button key={item.day} className={selectedDay === item.day ? 'selected' : ''} onClick={() => setSelectedDay(item.day)}>{item.day}</button>
-          ))}
+    <div className="page">
+      <SectionHeader sectionKey="novena" title={`Día ${day}`} subtitle="Léanla juntos en orden, paso a paso." />
+
+      <div className="day-picker" role="tablist" aria-label="Día de la novena">
+        {considerations.map((item) => (
+          <button key={item.day} role="tab" aria-selected={day === item.day} className={day === item.day ? 'selected' : ''} onClick={() => { setDay(item.day); setStep(1) }}>{item.day}</button>
+        ))}
+      </div>
+
+      <div className="stepper">
+        {steps.map((item, index) => (
+          <button key={item.id} className={`step ${index === step ? 'active' : ''} ${index < step ? 'done' : ''}`} onClick={() => go(index)}>
+            <span>{index + 1}</span>{item.label}
+          </button>
+        ))}
+      </div>
+
+      <article className={`reader card ${large ? 'large' : ''}`}>
+        <div className="reader-top">
+          <p className="kicker">Paso {step + 1} de {steps.length}</p>
+          <button className={`btn btn-ghost btn-sm ${large ? 'on' : ''}`} onClick={toggleFont}><Type size={15} /> Letra grande</button>
         </div>
-      </div>
-      <div className="reading-layout">
-        <aside className="reading-nav">
-          <p className="eyebrow">CONTENIDO</p>
-          {sections.map((item) => (
-            <button className={selectedSection === item.id ? 'selected' : ''} key={item.id} onClick={() => setSelectedSection(item.id)}>{item.label}<ChevronRight size={14} /></button>
-          ))}
-        </aside>
-        <article className="reading-copy">
-          {selectedSection === 'day' && <><span className="reading-kicker">DÍA {selectedDay}</span><h2>{consideration.title}</h2><TextParagraphs text={consideration.text} /></>}
-          {prayer && <><span className="reading-kicker">ORACIÓN</span><h2>{prayer.title}</h2><TextParagraphs text={prayer.text} />{'note' in prayer && prayer.note && <p className="reading-note">{prayer.note}</p>}</>}
-          {selectedSection === 'gozos' && (
-            <>
-              <span className="reading-kicker">ASPIRACIONES PARA LA LLEGADA DEL NIÑO DIOS</span>
-              <h2>Gozos</h2>
-              <div className="gozos-box">
-                <div className="gozos-title"><Music2 size={18} /><strong>Dulce Jesús mío</strong><span>Todos los días</span></div>
-                {gozos.map((verse, index) => (
-                  <div className="gozo-verse" key={index}>
-                    <p>{verse}</p>
-                    {index < gozos.length - 1 && <span className="gozo-response">Ven, ven, ven a nuestras almas. Ven no tardes tanto.</span>}
-                  </div>
-                ))}
+        {current.id === 'day' && <><h2 className="reader-title">{consideration.title}</h2><Paragraphs text={consideration.text} /></>}
+        {prayer && <><h2 className="reader-title">{prayer.title}</h2><Paragraphs text={prayer.text} />{'note' in prayer && prayer.note && <p className="reader-note">{prayer.note}</p>}</>}
+        {current.id === 'gozos' && (
+          <>
+            <h2 className="reader-title">Gozos</h2>
+            {gozos.map((verse, index) => (
+              <div className="gozo" key={index}>
+                <p>{verse}</p>
+                {index < gozos.length - 1 && <p className="gozo-chorus">Ven, ven, ven a nuestras almas.<br />Ven, no tardes tanto.</p>}
               </div>
-            </>
+            ))}
+          </>
+        )}
+        <div className="reader-nav">
+          <button className="btn btn-ghost" disabled={step === 0} onClick={() => go(step - 1)}><ChevronLeft size={17} /> Anterior</button>
+          {step < steps.length - 1 ? (
+            <button className="btn btn-gold" onClick={() => go(step + 1)}>{steps[step + 1]!.label} <ChevronRight size={17} /></button>
+          ) : (
+            <span className="reader-end">✦ Fin de la novena de hoy ✦</span>
           )}
-          {nextSection && (
-            <button className="text-button reading-next" onClick={() => { setSelectedSection(nextSection.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-              Siguiente: {nextSection.label} <ChevronRight size={15} />
-            </button>
-          )}
-        </article>
-      </div>
+        </div>
+      </article>
     </div>
   )
 }
