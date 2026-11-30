@@ -8,15 +8,15 @@ import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { MEDALS, medalFor } from '../utils/medals'
 
-const bodyLabels: Record<Avatar['body'], string> = { blob: 'Gomita', bear: 'Oso', cat: 'Gato', bunny: 'Conejo', penguin: 'Pingüino', monster: 'Monstruo' }
-const accLabels: Record<Avatar['acc'], string> = { none: 'Nada', santa: 'Gorro de Santa', reindeer: 'Cuernos de reno', elf: 'Gorro de elfo', crown: 'Corona', scarf: 'Bufanda', glasses: 'Gafas', headphones: 'Audífonos' }
+const bodyLabels: Record<Avatar['body'], string> = { blob: 'Gomita', bear: 'Oso', cat: 'Gato', bunny: 'Conejo', penguin: 'Pingüino', monster: 'Monstruo', panda: 'Panda', fox: 'Zorro', dog: 'Perro', owl: 'Búho', snowman: 'Muñeco de nieve', robot: 'Robot' }
+const accLabels: Record<Avatar['acc'], string> = { none: 'Nada', santa: 'Gorro de Santa', reindeer: 'Cuernos de reno', elf: 'Gorro de elfo', crown: 'Corona', scarf: 'Bufanda', glasses: 'Gafas', headphones: 'Audífonos', beanie: 'Gorro de lana', bow: 'Moño', halo: 'Aureola', sunglasses: 'Gafas de sol', mustache: 'Bigote', earmuffs: 'Orejeras' }
 const colors = ['eab84e', 'd63b4a', '2f8a63', '4aa3d8', '9b6bd6', 'f28cb1', 'c98455', 'f2f2f2', '5c5c66', 'ff8a3d']
 const backgrounds = ['173f31', '0e2a3d', '5a1520', 'eab84e', '8fd3e8', 'f4a6b8', 'b9a4e8', 'fbf7ef']
 const tabs = ['Personaje', 'Color', 'Ojos', 'Boca', 'Accesorio', 'Fondo'] as const
 type Tab = (typeof tabs)[number]
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!
-const randomAvatar = (): Avatar => ({ body: pick(AVATAR_BODIES), color: pick(colors), eyes: Math.floor(Math.random() * 6), mouth: Math.floor(Math.random() * 6), acc: pick(AVATAR_ACCESSORIES.filter((acc) => acc !== 'none')), bg: pick(backgrounds) })
+const randomAvatar = (): Avatar => ({ body: pick(AVATAR_BODIES), color: pick(colors), eyes: Math.floor(Math.random() * 8), mouth: Math.floor(Math.random() * 8), acc: pick(AVATAR_ACCESSORIES.filter((acc) => acc !== 'none')), bg: pick(backgrounds) })
 
 export default function ProfilePage() {
   const { user } = useAuth()
@@ -81,8 +81,8 @@ export default function ProfilePage() {
         <div className="avatar-options">
           {tab === 'Personaje' && AVATAR_BODIES.map((body) => option(body, draft.body === body, () => set({ body }), { ...draft, body, acc: 'none' }, bodyLabels[body]))}
           {tab === 'Color' && colors.map((color) => option(color, draft.color === color, () => set({ color }), { ...draft, color, acc: 'none' }))}
-          {tab === 'Ojos' && [0, 1, 2, 3, 4, 5].map((eyes) => option(`e${eyes}`, draft.eyes === eyes, () => set({ eyes }), { ...draft, eyes, acc: 'none' }))}
-          {tab === 'Boca' && [0, 1, 2, 3, 4, 5].map((mouth) => option(`m${mouth}`, draft.mouth === mouth, () => set({ mouth }), { ...draft, mouth, acc: 'none' }))}
+          {tab === 'Ojos' && [0, 1, 2, 3, 4, 5, 6, 7].map((eyes) => option(`e${eyes}`, draft.eyes === eyes, () => set({ eyes }), { ...draft, eyes, acc: 'none' }))}
+          {tab === 'Boca' && [0, 1, 2, 3, 4, 5, 6, 7].map((mouth) => option(`m${mouth}`, draft.mouth === mouth, () => set({ mouth }), { ...draft, mouth, acc: 'none' }))}
           {tab === 'Accesorio' && AVATAR_ACCESSORIES.map((acc) => option(acc, draft.acc === acc, () => set({ acc }), { ...draft, acc }, accLabels[acc]))}
           {tab === 'Fondo' && backgrounds.map((bg) => option(bg, draft.bg === bg, () => set({ bg }), { ...draft, bg }))}
         </div>

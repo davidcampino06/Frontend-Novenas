@@ -67,6 +67,65 @@ function Body({ body, color }: Pick<Avatar, 'body' | 'color'>) {
           <circle cx="62" cy="152" r="6" fill={dark} opacity="0.5" /><circle cx="140" cy="88" r="8" fill={dark} opacity="0.5" /><circle cx="150" cy="140" r="5" fill={dark} opacity="0.5" />
         </g>
       )
+    case 'panda':
+      return (
+        <g>
+          <circle cx="50" cy="62" r="22" fill="#1d1d24" /><circle cx="150" cy="62" r="22" fill="#1d1d24" />
+          <circle cx="100" cy="112" r="64" fill="#fbf7ef" />
+          <ellipse cx="76" cy="108" rx="18" ry="22" fill="#1d1d24" transform="rotate(-20 76 108)" />
+          <ellipse cx="124" cy="108" rx="18" ry="22" fill="#1d1d24" transform="rotate(20 124 108)" />
+          <ellipse cx="100" cy="128" rx="9" ry="6" fill="#1d1d24" />
+        </g>
+      )
+    case 'fox':
+      return (
+        <g>
+          <path d="M40 90 L46 26 L90 60 Z" fill={main} /><path d="M160 90 L154 26 L110 60 Z" fill={main} />
+          <path d="M50 76 L53 42 L78 60 Z" fill="#2b1d12" /><path d="M150 76 L147 42 L122 60 Z" fill="#2b1d12" />
+          <path d="M34 110 C34 72 64 54 100 54 C136 54 166 72 166 110 C166 150 130 176 100 178 C70 176 34 150 34 110 Z" fill={main} />
+          <path d="M100 178 C80 176 60 164 54 146 C70 148 86 142 100 130 C114 142 130 148 146 146 C140 164 120 176 100 178 Z" fill="#fbf7ef" />
+          <ellipse cx="100" cy="132" rx="8" ry="6" fill="#2b1d12" />
+        </g>
+      )
+    case 'dog':
+      return (
+        <g>
+          <circle cx="100" cy="112" r="62" fill={main} />
+          <path d="M44 70 C24 80 22 126 38 140 C52 130 58 98 58 78 Z" fill={dark} />
+          <path d="M156 70 C176 80 178 126 162 140 C148 130 142 98 142 78 Z" fill={dark} />
+          <ellipse cx="124" cy="96" rx="20" ry="18" fill={light} opacity="0.7" />
+          <ellipse cx="100" cy="140" rx="28" ry="20" fill={light} />
+          <ellipse cx="100" cy="128" rx="11" ry="8" fill="#2b1d12" />
+        </g>
+      )
+    case 'owl':
+      return (
+        <g>
+          <path d="M50 70 L44 34 L76 56 Z M150 70 L156 34 L124 56 Z" fill={dark} />
+          <ellipse cx="100" cy="114" rx="62" ry="64" fill={main} />
+          <circle cx="78" cy="106" r="24" fill="#fbf7ef" /><circle cx="122" cy="106" r="24" fill="#fbf7ef" />
+          <path d="M92 124 L108 124 L100 138 Z" fill="#f2a33a" />
+          <path d="M70 160 q6 -8 12 0 M94 164 q6 -8 12 0 M118 160 q6 -8 12 0" stroke={light} strokeWidth="4" fill="none" strokeLinecap="round" />
+        </g>
+      )
+    case 'snowman':
+      return (
+        <g>
+          <circle cx="100" cy="112" r="64" fill="#fbf7ef" />
+          <ellipse cx="80" cy="84" rx="16" ry="10" fill="#fff" transform="rotate(-30 80 84)" />
+          <path d="M100 124 L140 132 L100 134 Z" fill="#f2a33a" />
+        </g>
+      )
+    case 'robot':
+      return (
+        <g>
+          <line x1="100" y1="50" x2="100" y2="28" stroke="#9aa6ad" strokeWidth="6" />
+          <circle cx="100" cy="24" r="9" fill="#d63b4a" />
+          <rect x="36" y="52" width="128" height="124" rx="30" fill={main} />
+          <rect x="24" y="96" width="16" height="36" rx="6" fill={dark} /><rect x="160" y="96" width="16" height="36" rx="6" fill={dark} />
+          <rect x="52" y="80" width="96" height="54" rx="18" fill="#d8f0f7" stroke="#1d2a33" strokeWidth="5" />
+        </g>
+      )
     default:
       return (
         <g>
@@ -93,6 +152,10 @@ function Eyes({ variant }: { variant: number }) {
       return <g>{[L, R].map((x) => <g key={x}><circle cx={x} cy={Y + 2} r="8" fill="#1d120c" /><rect x={x - 11} y={Y - 10} width="22" height="11" fill="currentColor" /><path d={`M${x - 11} ${Y + 1} H${x + 11}`} stroke="#1d120c" strokeWidth="3" strokeLinecap="round" /></g>)}</g>
     case 5:
       return <g>{[L, R].map((x) => <path key={x} d={`M${x} ${Y - 12} L${x + 4} ${Y - 3} L${x + 13} ${Y - 2} L${x + 6} ${Y + 4} L${x + 8} ${Y + 13} L${x} ${Y + 8} L${x - 8} ${Y + 13} L${x - 6} ${Y + 4} L${x - 13} ${Y - 2} L${x - 4} ${Y - 3} Z`} fill="#eab84e" stroke="#b98a2a" strokeWidth="1.5" />)}</g>
+    case 6:
+      return <g>{[L, R].map((x) => <path key={x} d={`M${x} ${Y + 10} C${x - 16} ${Y - 2} ${x - 8} ${Y - 14} ${x} ${Y - 5} C${x + 8} ${Y - 14} ${x + 16} ${Y - 2} ${x} ${Y + 10} Z`} fill="#e23d58" />)}</g>
+    case 7:
+      return <g>{[L, R].map((x) => <g key={x}><circle cx={x} cy={Y} r="9" fill="#1d120c" />{glint(x)}<path d={`M${x - 10} ${Y - 8} l-5 -6 M${x - 4} ${Y - 11} l-2 -7 M${x + 3} ${Y - 11} l1 -7`} stroke="#1d120c" strokeWidth="3" strokeLinecap="round" /></g>)}</g>
     default:
       return <g>{[L, R].map((x) => <g key={x}><circle cx={x} cy={Y} r="8" fill="#1d120c" />{glint(x)}</g>)}</g>
   }
@@ -111,6 +174,10 @@ function Mouth({ variant }: { variant: number }) {
       return <g><path d={`M78 ${Y - 6} H122 Q120 ${Y + 14} 100 ${Y + 14} Q80 ${Y + 14} 78 ${Y - 6} Z`} fill="#5a1520" /><rect x="80" y={Y - 6} width="40" height="7" fill="#fff" /></g>
     case 5:
       return <path d={`M84 ${Y - 4} Q92 ${Y + 6} 100 ${Y - 3} Q108 ${Y + 6} 116 ${Y - 4}`} stroke="#1d120c" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+    case 6:
+      return <g><path d={`M80 ${Y - 6} Q100 ${Y + 14} 120 ${Y - 6}`} stroke="#1d120c" strokeWidth="5" fill="none" strokeLinecap="round" /><path d={`M88 ${Y - 1} l4 9 l4 -7 Z M104 ${Y - 1} l4 7 l4 -9 Z`} fill="#fff" /></g>
+    case 7:
+      return <g><path d={`M84 ${Y} Q100 ${Y + 6} 116 ${Y - 6}`} stroke="#1d120c" strokeWidth="5" fill="none" strokeLinecap="round" /><circle cx="122" cy={Y - 8} r="4" fill="#8fd3e8" /></g>
     default:
       return <path d={`M80 ${Y - 6} Q100 ${Y + 14} 120 ${Y - 6}`} stroke="#1d120c" strokeWidth="5" fill="none" strokeLinecap="round" />
   }
@@ -169,6 +236,40 @@ function Accessory({ acc }: Pick<Avatar, 'acc'>) {
           <rect x="26" y="96" width="24" height="40" rx="10" fill="#d63b4a" /><rect x="150" y="96" width="24" height="40" rx="10" fill="#d63b4a" />
         </g>
       )
+    case 'beanie':
+      return (
+        <g>
+          <path d="M40 76 C40 30 160 30 160 76 Z" fill="#4aa3d8" />
+          <path d="M60 50 L60 74 M80 40 L80 74 M100 37 L100 74 M120 40 L120 74 M140 50 L140 74" stroke="#2f7fb0" strokeWidth="5" />
+          <rect x="34" y="66" width="132" height="20" rx="10" fill="#fbf7ef" />
+          <circle cx="100" cy="28" r="14" fill="#fbf7ef" />
+        </g>
+      )
+    case 'bow':
+      return (
+        <g transform="translate(138 52) rotate(18)">
+          <path d="M0 0 L-30 -18 L-30 18 Z M0 0 L30 -18 L30 18 Z" fill="#d63b4a" />
+          <circle cx="0" cy="0" r="8" fill="#a8202f" />
+        </g>
+      )
+    case 'halo':
+      return <ellipse cx="100" cy="34" rx="44" ry="11" fill="none" stroke="#eab84e" strokeWidth="7" className="halo" />
+    case 'sunglasses':
+      return (
+        <g>
+          <path d="M54 96 H146 V104 C146 122 132 128 122 128 C110 128 104 118 102 108 H98 C96 118 90 128 78 128 C68 128 54 122 54 104 Z" fill="#111" />
+          <path d="M62 102 l12 -4" stroke="#fff" strokeWidth="3" opacity="0.6" strokeLinecap="round" />
+        </g>
+      )
+    case 'mustache':
+      return <path d="M100 136 C92 126 76 126 66 136 C74 134 82 140 90 142 C96 143 100 140 100 138 C100 140 104 143 110 142 C118 140 126 134 134 136 C124 126 108 126 100 136 Z" fill="#3a2418" />
+    case 'earmuffs':
+      return (
+        <g>
+          <path d="M40 104 C40 40 160 40 160 104" stroke="#d63b4a" strokeWidth="8" fill="none" />
+          <circle cx="36" cy="112" r="20" fill="#fbf7ef" /><circle cx="164" cy="112" r="20" fill="#fbf7ef" />
+        </g>
+      )
     default:
       return null
   }
@@ -182,6 +283,7 @@ export default function AvatarSvg({ avatar, title }: { avatar: Avatar; title?: s
         <Body body={avatar.body} color={avatar.color} />
         <circle cx="62" cy="134" r="9" fill="#f08a9e" opacity={avatar.body === 'penguin' ? 0.45 : 0.55} />
         <circle cx="138" cy="134" r="9" fill="#f08a9e" opacity={avatar.body === 'penguin' ? 0.45 : 0.55} />
+        {avatar.body === 'panda' && <><circle cx="78" cy="106" r="12" fill="#fff" /><circle cx="122" cy="106" r="12" fill="#fff" /></>}
         <Eyes variant={avatar.eyes} />
         <Mouth variant={avatar.mouth} />
         <Accessory acc={avatar.acc} />

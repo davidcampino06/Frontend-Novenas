@@ -1,8 +1,8 @@
 export type Role = 'admin' | 'participant'
 export type AttendanceStatus = 'attending' | 'not_attending' | 'pending'
 
-export const AVATAR_BODIES = ['blob', 'bear', 'cat', 'bunny', 'penguin', 'monster'] as const
-export const AVATAR_ACCESSORIES = ['none', 'santa', 'reindeer', 'elf', 'crown', 'scarf', 'glasses', 'headphones'] as const
+export const AVATAR_BODIES = ['blob', 'bear', 'cat', 'bunny', 'penguin', 'monster', 'panda', 'fox', 'dog', 'owl', 'snowman', 'robot'] as const
+export const AVATAR_ACCESSORIES = ['none', 'santa', 'reindeer', 'elf', 'crown', 'scarf', 'glasses', 'headphones', 'beanie', 'bow', 'halo', 'sunglasses', 'mustache', 'earmuffs'] as const
 export type Avatar = {
   body: (typeof AVATAR_BODIES)[number]
   color: string
