@@ -1,4 +1,4 @@
-export type NovenaSection = 'opening' | 'initial' | 'day' | 'mary' | 'jose' | 'gozos' | 'child' | 'songs'
+export type NovenaSection = 'initial' | 'day' | 'mary' | 'jose' | 'gozos' | 'child' | 'songs'
 
 /** Oraciones básicas, por si alguien no se las sabe de memoria. */
 export const basicPrayers = {
@@ -43,13 +43,6 @@ export const commonPrayers: Record<'initial' | 'mary' | 'jose' | 'child', { titl
     note: 'Se reza tres veces el Gloria al Padre.',
     extras: ['gloria'],
   },
-}
-
-/** Inicio de la novena: señal de la cruz y acto de contrición. */
-export const opening = {
-  title: 'Señal de la cruz y acto de contrición',
-  cross: `Por la señal de la Santa Cruz, de nuestros enemigos líbranos, Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.`,
-  contrition: `Señor mío Jesucristo, Dios y hombre verdadero, Creador, Padre y Redentor mío; por ser Vos quien sois, bondad infinita, y porque os amo sobre todas las cosas, me pesa de todo corazón haberos ofendido; también me pesa porque podéis castigarme con las penas del infierno. Ayudado de vuestra divina gracia, propongo firmemente nunca más pecar, confesarme y cumplir la penitencia que me fuere impuesta. Amén.`,
 }
 
 export const gozos = [

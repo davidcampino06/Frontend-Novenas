@@ -4,10 +4,9 @@ import { christmasMusic } from '../audio/christmasMusic'
 import { songs } from '../data/songs'
 import SectionHeader from '../components/ui/SectionHeader'
 import { useNovenaData } from '../context/NovenaDataContext'
-import { basicPrayers, commonPrayers, considerations, gozos, opening, type NovenaSection } from '../data/novenaContent'
+import { basicPrayers, commonPrayers, considerations, gozos, type NovenaSection } from '../data/novenaContent'
 
 const steps: { id: NovenaSection; label: string }[] = [
-  { id: 'opening', label: 'Señal de la cruz' },
   { id: 'initial', label: 'Oración inicial' },
   { id: 'day', label: 'Consideración' },
   { id: 'mary', label: 'A la Virgen' },
@@ -79,15 +78,6 @@ export default function NovenaPage() {
           <p className="kicker">Paso {step + 1} de {steps.length}</p>
           <button className={`btn btn-ghost btn-sm ${large ? 'on' : ''}`} onClick={toggleFont}><Type size={15} /> Letra grande</button>
         </div>
-        {current.id === 'opening' && (
-          <>
-            <h2 className="reader-title">{opening.title}</h2>
-            <p className="reader-note">Todos se persignan:</p>
-            <p>{opening.cross}</p>
-            <p className="reader-note">Acto de contrición:</p>
-            <p>{opening.contrition}</p>
-          </>
-        )}
         {current.id === 'day' && <><h2 className="reader-title">{consideration.title}</h2><Paragraphs text={consideration.text} /></>}
         {prayer && (
           <>
