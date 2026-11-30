@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, BellOff, Download, Send, Smartphone } from 'lucide-react'
 import { errorMessage } from '../api/client'
-import { pushApi } from '../api/endpoints'
-import { canPromptInstall, currentSubscription, disablePush, enablePush, isIOS, isStandalone, promptInstall, pushSupported, subscribeInstall } from '../utils/pwa'
+import { canPromptInstall, currentSubscription, disablePush, enablePush, isIOS, isStandalone, promptInstall, pushSupported, subscribeInstall, syncPush, testPush } from '../utils/pwa'
 
 /** Tarjeta para instalar la app y activar los recordatorios en este dispositivo. */
 export default function NotificationsCard({ compact = false }: { compact?: boolean }) {
@@ -16,18 +15,23 @@ export default function NotificationsCard({ compact = false }: { compact?: boole
   useEffect(() => subscribeInstall(() => setInstallable(canPromptInstall())), [])
   useEffect(() => {
     let alive = true
-    void currentSubscription().then((sub) => alive && setEnabled(Boolean(sub) && Notification.permission === 'granted'))
+    void currentSubscription().then((sub) => {
+      const on = Boolean(sub) && Notification.permission === 'granted'
+      if (alive) setEnabled(on)
+      // Si este celular ya estaba activado, lo volvemos a registrar en el servidor por si se perdió.
+      if (on) void syncPush().catch(() => undefined)
+    })
     return () => {
       alive = false
     }
   }, [])
 
-  async function run(action: () => Promise<void>, done: string) {
+  async function run(action: () => Promise<string | void>, done: string) {
     setBusy(true)
     setMessage('')
     try {
-      await action()
-      setMessage(done)
+      const result = await action()
+      setMessage(result || done)
     } catch (error) {
       setMessage(errorMessage(error, 'Algo salió mal.'))
     } finally {
@@ -51,17 +55,19 @@ export default function NotificationsCard({ compact = false }: { compact?: boole
 
       {needsInstallForPush ? (
         <p className="notify-hint"><Smartphone size={16} /> En iPhone primero instala la app: toca <strong>Compartir</strong> en Safari → <strong>Agregar a inicio</strong>, ábrela desde el ícono y vuelve aquí.</p>
+      ) : pushSupported() && Notification.permission === 'denied' ? (
+        <p className="notify-hint">Las notificaciones están bloqueadas para esta página. En el celular ve a <strong>Ajustes → Aplicaciones → Chrome (o Novena) → Notificaciones</strong>, actívalas y vuelve aquí.</p>
       ) : !pushSupported() ? (
         <p className="notify-hint">Este navegador no permite notificaciones. Prueba con Chrome.</p>
       ) : (
         <div className="actions-row start">
           {enabled ? (
             <>
-              <button className="btn btn-ghost" disabled={busy} onClick={() => run(async () => { await pushApi.test() }, 'Te enviamos una notificación de prueba 🔔')}><Send size={16} /> Probar</button>
+              <button className="btn btn-ghost" disabled={busy} onClick={() => run(async () => ((await testPush()) > 0 ? undefined : 'No pudimos hacer llegar la notificación a este celular. Revisa que las notificaciones de Chrome estén permitidas en los ajustes del teléfono y vuelve a intentarlo.'), 'Te enviamos una notificación de prueba 🔔. Si no la ves en unos segundos, revisa los ajustes de notificaciones del teléfono.')}><Send size={16} /> Probar</button>
               <button className="btn btn-ghost" disabled={busy} onClick={() => run(async () => { await disablePush(); setEnabled(false) }, 'Recordatorios desactivados en este dispositivo')}><BellOff size={16} /> Desactivar</button>
             </>
           ) : (
-            <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { await enablePush(); setEnabled(true) }, '¡Listo! Te llegarán los recordatorios 🎄')}><Bell size={16} /> Activar recordatorios</button>
+            <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { await enablePush(); setEnabled(true); return (await testPush()) > 0 ? undefined : 'No pudimos hacer llegar la notificación a este celular. Revisa que las notificaciones de Chrome estén permitidas en los ajustes del teléfono y vuelve a intentarlo.' }, '¡Listo! Te enviamos una notificación de prueba 🔔. Los recordatorios llegan del 15 al 24 de diciembre a las 5 p. m.')}><Bell size={16} /> Activar recordatorios</button>
           )}
         </div>
       )}

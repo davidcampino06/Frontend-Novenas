@@ -70,6 +70,22 @@ export async function enablePush() {
   await pushApi.subscribe(subscription.toJSON())
 }
 
+/** Vuelve a registrar en el servidor la suscripción de este dispositivo (por si se perdió). */
+export async function syncPush() {
+  if (!pushSupported() || Notification.permission !== 'granted') return false
+  const subscription = await currentSubscription()
+  if (!subscription) return false
+  await pushApi.subscribe(subscription.toJSON())
+  return true
+}
+
+/** Envía una prueba; si no llegó a ningún dispositivo, re-registra este y lo intenta otra vez. */
+export async function testPush() {
+  let { sent } = await pushApi.test()
+  if (sent === 0 && (await syncPush())) ({ sent } = await pushApi.test())
+  return sent
+}
+
 export async function disablePush() {
   const subscription = await currentSubscription()
   if (!subscription) return
