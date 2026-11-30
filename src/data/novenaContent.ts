@@ -1,25 +1,47 @@
 export type NovenaSection = 'initial' | 'day' | 'mary' | 'jose' | 'gozos' | 'child' | 'final'
 
-export const commonPrayers = {
+/** Oraciones básicas, por si alguien no se las sabe de memoria. */
+export const basicPrayers = {
+  padrenuestro: {
+    title: 'Padrenuestro',
+    text: `Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal. Amén.`,
+  },
+  avemaria: {
+    title: 'Avemaría',
+    text: `Dios te salve, María, llena eres de gracia; el Señor está contigo. Bendita tú eres entre todas las mujeres, y bendito es el fruto de tu vientre, Jesús. Santa María, Madre de Dios, ruega por nosotros, pecadores, ahora y en la hora de nuestra muerte. Amén.`,
+  },
+  gloria: {
+    title: 'Gloria al Padre',
+    text: `Gloria al Padre, y al Hijo, y al Espíritu Santo. Como era en el principio, ahora y siempre, por los siglos de los siglos. Amén.`,
+  },
+} as const
+
+export type BasicPrayer = keyof typeof basicPrayers
+
+export const commonPrayers: Record<'initial' | 'mary' | 'jose' | 'child', { title: string; text: string; note: string; extras: BasicPrayer[] }> = {
   initial: {
     title: 'Oración para todos los días',
     text: `Benignísimo Dios de infinita caridad, que tanto amasteis a los hombres, que les disteis en vuestro Hijo la mejor prenda de vuestro amor, para que hecho hombre en las entrañas de una Virgen, naciese en un pesebre para nuestra salud y remedio; yo, en nombre de todos los mortales, os doy infinitas gracias por tan soberano beneficio. En retorno de él os ofrezco la pobreza, humildad y demás virtudes de vuestro Hijo humanado, suplicándoos por sus divinos méritos, por las incomodidades con que nació y por las tiernas lágrimas que derramó en el pesebre, dispongáis nuestros corazones con humildad profunda, con amor encendido, con tal desprecio de todo lo terreno, que Jesús recién nacido tenga en ellos su cuna y more eternamente. Amén.`,
     note: 'Se reza tres veces el Gloria al Padre.',
+    extras: ['gloria'],
   },
   mary: {
     title: 'Oración a la Santísima Virgen',
     text: `Soberana María, que por vuestras grandes virtudes y especialmente por vuestra humildad, merecisteis que todo un Dios os escogiese por madre suya: os suplico que Vos misma preparéis y dispongáis mi alma y la de todos los que en este tiempo hiciesen esta novena, para el nacimiento espiritual de vuestro adorado Hijo. ¡Oh dulcísima Madre! Comunicadme algo del profundo recogimiento y divina ternura con que le aguardasteis Vos, para que nos hagáis menos indignos de verle, amarle y adorarle por toda la eternidad. Amén.`,
-    note: 'Se reza nueve veces el Avemaría.',
+    note: 'Se reza tres veces el Avemaría.',
+    extras: ['avemaria'],
   },
   jose: {
     title: 'Oración a San José',
-    text: `¡Oh Santísimo José esposo de María y padre adoptivo de Jesús! Infinitas gracias doy a Dios porque os escogió para tan altos ministerios y os adornó con todos los dones proporcionados a tan excelente grandeza. Os ruego, por el amor que tuvisteis al Divino Niño, me abraséis en fervorosos deseos de verle y recibirle sacramentalmente, mientras en su divina Esencia le veo y le gozo en el cielo. Amén.`,
-    note: 'Se reza el Padrenuestro, el Avemaría y Gloria.',
+    text: `¡Oh Santísimo José esposo de María y padre adoptivo de Jesús! Infinitas gracias doy a Dios porque os escogió para tan soberanos misterios y os adornó con todos los dones proporcionados a tan excelente grandeza. Os ruego, por el amor que tuvisteis al Divino Niño, me abraséis en fervorosos deseos de verle y recibirle sacramentalmente, mientras en su divina Esencia le veo y le gozo en el cielo. Amén.`,
+    note: 'Se reza un Padrenuestro, un Avemaría y un Gloria al Padre.',
+    extras: ['padrenuestro', 'avemaria', 'gloria'],
   },
   child: {
     title: 'Oración al Niño Jesús',
     text: `Acordáos ¡oh dulcísimo Niño Jesús!, que dijisteis a la venerable Margarita del Santísimo Sacramento, y en persona suya a todos vuestros devotos estas palabras tan consoladoras para nuestra pobre humanidad agobiada y doliente: “Todo lo que quieras pedir, pídelo por los méritos de mi infancia y nada te será negado”. Llenos de confianza en Vos, oh Jesús, que sois la misma verdad, venimos a exponeros toda nuestra miseria. Ayudadnos a llevar una vida santa, para conseguir una eternidad bienaventurada. Concedednos por los méritos de vuestra encarnación y de vuestra infancia, la gracia de la cual necesitamos tanto. Nos entregamos a Vos, ¡oh Niño omnipotente! seguros de que no quedará frustrada nuestra esperanza y de que en virtud de vuestra divina promesa, acogeréis y despacharéis favorablemente nuestra súplica. Amén.`,
-    note: 'Se reza el Divino Niño Jesús, el Padrenuestro, el Avemaría y Gloria.',
+    note: 'Se reza tres veces el Gloria al Padre.',
+    extras: ['gloria'],
   },
 }
 

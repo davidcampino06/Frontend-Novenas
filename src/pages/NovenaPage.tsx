@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Type } from 'lucide-react'
 import SectionHeader from '../components/ui/SectionHeader'
 import { useNovenaData } from '../context/NovenaDataContext'
-import { commonPrayers, considerations, gozos, type NovenaSection } from '../data/novenaContent'
+import { basicPrayers, commonPrayers, considerations, gozos, type NovenaSection } from '../data/novenaContent'
 
 const steps: { id: NovenaSection; label: string }[] = [
   { id: 'initial', label: 'Oración inicial' },
@@ -74,7 +74,19 @@ export default function NovenaPage() {
           <button className={`btn btn-ghost btn-sm ${large ? 'on' : ''}`} onClick={toggleFont}><Type size={15} /> Letra grande</button>
         </div>
         {current.id === 'day' && <><h2 className="reader-title">{consideration.title}</h2><Paragraphs text={consideration.text} /></>}
-        {prayer && <><h2 className="reader-title">{prayer.title}</h2><Paragraphs text={prayer.text} />{'note' in prayer && prayer.note && <p className="reader-note">{prayer.note}</p>}</>}
+        {prayer && (
+          <>
+            <h2 className="reader-title">{prayer.title}</h2>
+            <Paragraphs text={prayer.text} />
+            <p className="reader-note">{prayer.note}</p>
+            {prayer.extras.map((key) => (
+              <details key={key} className="basic-prayer">
+                <summary>¿No te sabes el {basicPrayers[key].title}? Toca para verlo</summary>
+                <p>{basicPrayers[key].text}</p>
+              </details>
+            ))}
+          </>
+        )}
         {current.id === 'gozos' && (
           <>
             <h2 className="reader-title">Gozos</h2>

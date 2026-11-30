@@ -513,6 +513,12 @@ textarea:focus { border-color: var(--gold); }
 .reader p { font-family: var(--font-serif); font-size: 1.12rem; line-height: 1.85; color: #e6dfd0; margin: 0 0 1.1em; }
 .reader.large p { font-size: 1.38rem; }
 .reader-note { font-style: italic; color: var(--gold) !important; }
+.basic-prayer { margin-top: 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.18); }
+.basic-prayer summary { cursor: pointer; padding: 12px 16px; font-size: 0.9rem; font-weight: 700; color: var(--muted); list-style: none; }
+.basic-prayer summary::-webkit-details-marker { display: none; }
+.basic-prayer summary::before { content: '＋ '; color: var(--gold); }
+.basic-prayer[open] summary::before { content: '－ '; }
+.basic-prayer p { padding: 0 16px 14px; margin: 0 !important; font-size: 1.05rem !important; }
 .gozo { padding: 16px 0; border-top: 1px solid var(--line); }
 .gozo p { margin: 0; }
 .gozo-chorus { margin-top: 10px !important; padding-left: 16px; border-left: 3px solid var(--berry); font-style: italic; color: var(--gold) !important; }
