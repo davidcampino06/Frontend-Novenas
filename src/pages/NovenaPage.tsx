@@ -56,7 +56,7 @@ export default function NovenaPage() {
 
       <div className="day-picker" role="tablist" aria-label="Día de la novena">
         {considerations.map((item) => (
-          <button key={item.day} role="tab" aria-selected={day === item.day} className={day === item.day ? 'selected' : ''} onClick={() => { setDay(item.day); setStep(1) }}>{item.day}</button>
+          <button key={item.day} role="tab" aria-selected={day === item.day} className={day === item.day ? 'selected' : ''} onClick={() => { setDay(item.day); setStep(0) }}>{item.day}</button>
         ))}
       </div>
 
