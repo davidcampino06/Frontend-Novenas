@@ -1,0 +1,36 @@
+import { api, json } from './client'
+import type { AttendanceRecord, AttendanceStatus, AuthResponse, Bingo, Fees, LoginForm, Meeting, MeetingChanges, NewBingo, RegisterForm, Role, User } from './types'
+
+export const authApi = {
+  register: (form: RegisterForm) => api<AuthResponse>('/auth/register', { method: 'POST', body: json(form) }),
+  login: (form: LoginForm) => api<AuthResponse>('/auth/login', { method: 'POST', body: json(form) }),
+  me: () => api<{ user: User }>('/auth/me'),
+}
+
+export const usersApi = {
+  list: () => api<{ users: User[] }>('/users'),
+  update: (id: string, changes: { active?: boolean; role?: Role }) => api<{ user: User }>(`/users/${id}`, { method: 'PATCH', body: json(changes) }),
+}
+
+export const meetingsApi = {
+  list: () => api<{ meetings: Meeting[] }>('/meetings'),
+  update: (day: number, changes: MeetingChanges) => api<{ meeting: Meeting }>(`/meetings/${day}`, { method: 'PATCH', body: json(changes) }),
+}
+
+export const attendanceApi = {
+  mine: (day: number) => api<{ status: AttendanceStatus }>(`/attendance/${day}/me`),
+  setMine: (day: number, status: AttendanceStatus) => api<{ status: AttendanceStatus }>(`/attendance/${day}/me`, { method: 'PATCH', body: json({ status }) }),
+  forDay: (day: number) => api<{ attendance: AttendanceRecord[] }>(`/attendance/${day}`),
+}
+
+export const feesApi = {
+  get: () => api<{ fees: Fees }>('/fees'),
+  setAmount: (amount: number) => api<{ fees: Fees }>('/fees', { method: 'PATCH', body: json({ amount }) }),
+  setPayment: (userId: string, paid: boolean) => api<{ fees: Fees }>(`/fees/payments/${userId}`, { method: 'PUT', body: json({ paid }) }),
+}
+
+export const bingosApi = {
+  list: () => api<{ bingos: Bingo[]; total: number }>('/bingos'),
+  create: (data: NewBingo) => api<{ bingo: Bingo; total: number }>('/bingos', { method: 'POST', body: json(data) }),
+  remove: (id: string) => api<{ total: number }>(`/bingos/${id}`, { method: 'DELETE' }),
+}
