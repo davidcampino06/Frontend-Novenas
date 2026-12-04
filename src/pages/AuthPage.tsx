@@ -7,7 +7,6 @@ import { christmasMusic } from '../audio/christmasMusic'
 import SantaScene from '../components/effects/SantaScene'
 import Snowfall from '../components/effects/Snowfall'
 import { useAuth } from '../context/AuthContext'
-import { BrandIcon } from '../data/sections'
 
 type Mode = 'login' | 'register'
 
@@ -50,7 +49,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
       <div className="auth-layout">
         <div className="auth-hero">
           <div className="brand brand-light">
-            <span className="brand-mark"><BrandIcon size={18} strokeWidth={2.4} /></span>
+            <img className="brand-mark" src="/logo.png" alt="" width={40} height={40} />
             <span className="brand-text">NOVENA<em>familiar</em></span>
           </div>
           <h1 className="display-xl">La Navidad<br /><span>se vive</span><br />juntos</h1>

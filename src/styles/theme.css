@@ -250,7 +250,7 @@ textarea:focus { border-color: var(--gold); }
 .topbar { position: sticky; top: 0; z-index: 20; background: rgba(4, 14, 28, 0.78); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
-.brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #2b1d05; background: var(--gold); box-shadow: 0 6px 18px -6px rgba(234, 184, 78, 0.7); }
+.brand-mark { width: 40px; height: 40px; display: block; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(234, 184, 78, 0.35)); }
 .brand-text { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.04em; line-height: 1; }
 .brand-text em { font-family: var(--font-serif); font-style: italic; font-size: 0.95rem; letter-spacing: 0; text-transform: none; color: var(--gold); margin-left: 4px; }
 .nav { flex: 1; display: flex; justify-content: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }

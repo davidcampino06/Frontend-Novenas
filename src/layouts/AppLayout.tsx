@@ -9,7 +9,7 @@ import UserAvatar from '../components/ui/UserAvatar'
 import Snowfall from '../components/effects/Snowfall'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
-import { BrandIcon, sections } from '../data/sections'
+import { sections } from '../data/sections'
 import { currentYear } from '../utils/dates'
 
 const YEAR = currentYear()
@@ -52,7 +52,7 @@ export default function AppLayout() {
       <header className="topbar">
         <div className="topbar-inner">
           <NavLink to="/" className="brand">
-            <span className="brand-mark"><BrandIcon size={18} strokeWidth={2.4} /></span>
+            <img className="brand-mark" src="/logo.png" alt="" width={40} height={40} />
             <span className="brand-text">NOVENA<em>familiar</em></span>
           </NavLink>
           <nav className="nav" ref={navRef} aria-label="Secciones">
