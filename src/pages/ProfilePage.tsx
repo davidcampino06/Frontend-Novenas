@@ -3,6 +3,7 @@ import { Dices, Save, Sparkles, Trash2 } from 'lucide-react'
 import { errorMessage } from '../api/client'
 import { AVATAR_ACCESSORIES, AVATAR_BODIES, type Avatar } from '../api/types'
 import AvatarSvg from '../components/avatar/AvatarSvg'
+import ChangePasswordCard from '../components/ChangePasswordCard'
 import NotificationsCard from '../components/NotificationsCard'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
@@ -109,6 +110,7 @@ export default function ProfilePage() {
       </div>
 
       <NotificationsCard />
+      <ChangePasswordCard />
     </div>
   )
 }

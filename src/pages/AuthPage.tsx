@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
-import { KeyRound, LockKeyhole, LogIn, Phone, UserRound, UserPlus } from 'lucide-react'
+import { KeyRound, LogIn, Phone, UserRound, UserPlus } from 'lucide-react'
 import { errorMessage } from '../api/client'
+import PasswordInput from '../components/PasswordInput'
 import { christmasMusic } from '../audio/christmasMusic'
 import SantaScene from '../components/effects/SantaScene'
 import Snowfall from '../components/effects/Snowfall'
@@ -72,7 +73,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             </label>
             <label className="field">
               <span>Contraseña {isRegister && <Counter value={form.password} max={LIMITS.password} />}</span>
-              <div className="input"><LockKeyhole size={17} /><input required minLength={isRegister ? 6 : 1} maxLength={isRegister ? LIMITS.password : undefined} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder={isRegister ? "Entre 6 y 15 caracteres" : "Tu contraseña"} /></div>
+              <PasswordInput required minLength={isRegister ? 6 : 1} maxLength={isRegister ? LIMITS.password : undefined} autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder={isRegister ? "Entre 6 y 15 caracteres" : "Tu contraseña"} />
             </label>
             {isRegister && (
               <label className="field">
@@ -88,6 +89,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           <p className="auth-switch">
             {isRegister ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'} <Link to={isRegister ? '/login' : '/registro'}>{isRegister ? 'Inicia sesión' : 'Regístrate'}</Link>
           </p>
+          {!isRegister && <p className="auth-note">¿Olvidaste tu contraseña? Pídele a un administrador de la familia que te dé una nueva desde la sección Familia.</p>}
           <p className="auth-note">Al entrar sonará música navideña 🎶 · puedes quitarla con el botón de música.</p>
         </div>
       </div>

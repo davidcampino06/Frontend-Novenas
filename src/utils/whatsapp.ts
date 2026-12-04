@@ -45,3 +45,8 @@ export function personalReminder(name: string, meeting: Meeting) {
 export function registrationInvite() {
   return `🎄 ¡Únete a la *Novena Familiar*! Ahí están los días, las oraciones, la cuota y el bingo.\nRegístrate aquí 👉 ${window.location.origin}/registro`
 }
+
+export function passwordMessage(name: string, password: string) {
+  const first = name.split(' ')[0]
+  return `Hola ${first} 👋 Te puse una contraseña nueva para entrar a la *Novena Familiar*: *${password}*\nEntra con tu número y esa contraseña aquí 👉 ${window.location.origin}/login\nLuego cámbiala por una tuya en *Perfil → Cambiar contraseña* 🎄`
+}

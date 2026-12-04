@@ -671,3 +671,11 @@ textarea:focus { border-color: var(--gold); }
 
 .reader-songs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .reader-songs .btn { white-space: normal; text-align: left; }
+
+/* Campo de contraseña con ojito */
+.input .input-eye { background: none; border: 0; color: inherit; opacity: 0.7; cursor: pointer; padding: 4px; display: grid; place-items: center; flex: none; }
+.input .input-eye:hover { opacity: 1; }
+/* Contraseña temporal en Familia */
+.reset-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-radius: 14px; border: 1px dashed var(--gold, #eab84e); background: rgba(234, 184, 78, 0.08); text-align: center; }
+.reset-code { font-size: 1.8rem; letter-spacing: 0.2em; color: var(--gold, #eab84e); font-variant-numeric: tabular-nums; }
+.password-card .form { margin-top: 12px; }

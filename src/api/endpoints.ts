@@ -5,12 +5,14 @@ export const authApi = {
   register: (form: RegisterForm) => api<AuthResponse>('/auth/register', { method: 'POST', body: json(form) }),
   login: (form: LoginForm) => api<AuthResponse>('/auth/login', { method: 'POST', body: json(form) }),
   me: () => api<{ user: User }>('/auth/me'),
+  changePassword: (currentPassword: string, newPassword: string) => api<void>('/auth/password', { method: 'PUT', body: json({ currentPassword, newPassword }) }),
 }
 
 export const usersApi = {
   list: () => api<{ users: User[] }>('/users'),
   update: (id: string, changes: { active?: boolean; role?: Role }) => api<{ user: User }>(`/users/${id}`, { method: 'PATCH', body: json(changes) }),
   remove: (id: string) => api<void>(`/users/${id}`, { method: 'DELETE' }),
+  resetPassword: (id: string) => api<{ password: string; user: User }>(`/users/${id}/reset-password`, { method: 'POST' }),
   setMyAvatar: (avatar: Avatar | null) => api<{ user: User }>('/users/me/avatar', { method: 'PUT', body: json({ avatar }) }),
 }
 

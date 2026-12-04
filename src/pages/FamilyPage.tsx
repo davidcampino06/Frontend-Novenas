@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Megaphone, MessageCircle, Send, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
+import { KeyRound, Megaphone, MessageCircle, Send, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { errorMessage } from '../api/client'
-import { pushApi } from '../api/endpoints'
+import { pushApi, usersApi } from '../api/endpoints'
 import type { Role, User } from '../api/types'
 import ShareButton from '../components/ShareButton'
 import SectionHeader from '../components/ui/SectionHeader'
 import UserAvatar from '../components/ui/UserAvatar'
 import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
-import { openWhatsApp, registrationInvite } from '../utils/whatsapp'
+import { openWhatsApp, passwordMessage, registrationInvite } from '../utils/whatsapp'
 
 function BroadcastCard() {
   const [title, setTitle] = useState('🎄 Aviso de la novena')
@@ -51,6 +51,7 @@ export default function FamilyPage() {
   const { user, isAdmin } = useAuth()
   const { members, activeMembers, updateMember, removeMember, nights } = useNovenaData()
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [reset, setReset] = useState<{ member: User; password: string } | null>(null)
   const [error, setError] = useState('')
   const list = isAdmin ? members : activeMembers
   const adminCount = members.filter((member) => member.role === 'admin').length
@@ -70,6 +71,16 @@ export default function FamilyPage() {
   function apply(member: User, changes: { active?: boolean; role?: Role }) {
     if (changes.active === false && !window.confirm(`¿Desactivar a ${member.name}? Ya no podrá entrar, pero sus datos se conservan.`)) return
     void run(member, () => updateMember(member.id, changes))
+  }
+
+  function resetPassword(member: User) {
+    if (!window.confirm(`¿Darle una contraseña nueva a ${member.name}?\n\nLa que tenía dejará de funcionar. Te mostraremos la nueva para que se la envíes.`)) return
+    void run(member, async () => {
+      const { password } = await usersApi.resetPassword(member.id)
+      setReset({ member, password })
+      // El servidor la reactiva; reflejamos ese cambio en la lista sin recargar la página.
+      if (!member.active) await updateMember(member.id, { active: true })
+    })
   }
 
   function remove(member: User) {
@@ -101,10 +112,22 @@ export default function FamilyPage() {
             <span className={`pill ${member.role === 'admin' ? 'pill-gold' : 'pill-pending'}`}>{member.role === 'admin' ? 'Administrador' : 'Participante'}</span>
             {member.phone && <small className="muted">{member.phone}</small>}
             {!member.active && <small className="muted">Cuenta desactivada</small>}
+            {reset?.member.id === member.id && (
+              <div className="reset-box">
+                <small>Contraseña temporal</small>
+                <strong className="reset-code">{reset.password}</strong>
+                <small className="muted">Envíasela y dile que la cambie en Perfil.</small>
+                <div className="member-actions">
+                  {member.phone && <button className="btn btn-whatsapp btn-sm" onClick={() => openWhatsApp(passwordMessage(member.name, reset.password), member.phone)}><MessageCircle size={14} /> Enviar por WhatsApp</button>}
+                  <button className="btn btn-ghost btn-sm" onClick={() => setReset(null)}>Listo</button>
+                </div>
+              </div>
+            )}
             {isAdmin && member.id !== user?.id && (
               <div className="member-actions">
                 <button className="btn btn-ghost btn-sm" disabled={busyId === member.id} onClick={() => apply(member, { active: !member.active })}>{member.active ? 'Desactivar' : 'Activar'}</button>
                 <button className="btn btn-ghost btn-sm" disabled={busyId === member.id} onClick={() => apply(member, { role: member.role === 'admin' ? 'participant' : 'admin' })}>{member.role === 'admin' ? 'Quitar admin' : 'Hacer admin'}</button>
+                <button className="btn btn-ghost btn-sm" disabled={busyId === member.id} onClick={() => resetPassword(member)}><KeyRound size={14} /> Nueva contraseña</button>
                 <button className="btn btn-danger btn-sm" disabled={busyId === member.id} onClick={() => remove(member)}><Trash2 size={14} /> Eliminar</button>
               </div>
             )}
