@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { KeyRound, Megaphone, MessageCircle, Send, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
+import { DatabaseBackup, KeyRound, Megaphone, MessageCircle, Send, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { errorMessage } from '../api/client'
-import { pushApi, usersApi } from '../api/endpoints'
+import { backupApi, pushApi, usersApi } from '../api/endpoints'
 import type { Role, User } from '../api/types'
 import ShareButton from '../components/ShareButton'
 import SectionHeader from '../components/ui/SectionHeader'
@@ -42,6 +42,42 @@ function BroadcastCard() {
       <div className="editor-footer">
         <span className="muted">{message}</span>
         <button className="btn btn-gold" disabled={busy || !title.trim() || !body.trim()} onClick={send}><Send size={16} /> Enviar aviso</button>
+      </div>
+    </div>
+  )
+}
+
+function BackupCard() {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function download() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const data = await backupApi.download()
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `novena-respaldo-${new Date().toISOString().slice(0, 10)}.json`
+      link.click()
+      URL.revokeObjectURL(url)
+      setMessage(`Respaldo descargado ✓ (${data.tables.users.length} integrantes)`)
+    } catch (error) {
+      setMessage(errorMessage(error, 'No se pudo descargar el respaldo.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card broadcast">
+      <p className="kicker"><DatabaseBackup size={13} /> Respaldo</p>
+      <p className="muted small">Descarga una copia de todo: integrantes, días, asistencias, cuota y bingos. Guárdala en privado; sirve para recuperar los datos si algo falla. Lo ideal: una vez por semana y antes del 16 de diciembre.</p>
+      <div className="editor-footer">
+        <span className="muted">{message}</span>
+        <button className="btn btn-gold" disabled={busy} onClick={download}><DatabaseBackup size={16} /> {busy ? 'Preparando…' : 'Descargar respaldo'}</button>
       </div>
     </div>
   )
@@ -136,6 +172,7 @@ export default function FamilyPage() {
       </div>
       {error && <p className="alert">{error}</p>}
       {isAdmin && <BroadcastCard />}
+      {isAdmin && <BackupCard />}
     </div>
   )
 }

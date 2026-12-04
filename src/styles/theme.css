@@ -679,3 +679,12 @@ textarea:focus { border-color: var(--gold); }
 .reset-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-radius: 14px; border: 1px dashed var(--gold, #eab84e); background: rgba(234, 184, 78, 0.08); text-align: center; }
 .reset-code { font-size: 1.8rem; letter-spacing: 0.2em; color: var(--gold, #eab84e); font-variant-numeric: tabular-nums; }
 .password-card .form { margin-top: 12px; }
+
+/* Aviso de servidor despertando */
+.wake-banner { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1000; display: flex; gap: 12px; align-items: center; width: min(440px, calc(100vw - 24px)); padding: 14px 18px; border-radius: 18px; background: rgba(14, 34, 48, 0.96); border: 1px solid rgba(234, 184, 78, 0.55); color: #fbf7ef; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); animation: wake-in 0.35s ease-out both; }
+.wake-banner strong { display: block; color: var(--gold, #eab84e); font-size: 1rem; }
+.wake-banner small { display: block; opacity: 0.85; line-height: 1.35; margin-top: 2px; }
+.wake-flake { font-size: 1.8rem; animation: wake-spin 2.4s linear infinite; }
+@keyframes wake-spin { to { transform: rotate(360deg); } }
+@keyframes wake-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+@media (prefers-reduced-motion: reduce) { .wake-banner, .wake-flake { animation: none; } }

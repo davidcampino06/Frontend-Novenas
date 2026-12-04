@@ -49,3 +49,7 @@ export const pushApi = {
   test: () => api<{ sent: number }>('/push/test', { method: 'POST' }),
   broadcast: (title: string, body: string) => api<{ sent: number }>('/push/broadcast', { method: 'POST', body: json({ title, body }) }),
 }
+
+export const backupApi = {
+  download: () => api<{ exportedAt: string; tables: { users: unknown[] } & Record<string, unknown[]> }>('/backup'),
+}
