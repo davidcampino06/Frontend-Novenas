@@ -68,7 +68,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             )}
             <label className="field">
               <span>Teléfono</span>
-              <div className="input"><Phone size={17} /><input required type="tel" inputMode="tel" autoComplete="tel" maxLength={LIMITS.phone} value={form.phone} onChange={(event) => update('phone', event.target.value)} placeholder="300 000 0000" /></div>
+              <div className="input"><Phone size={17} /><input required type="tel" inputMode="tel" autoComplete="tel" maxLength={20} value={form.phone} onChange={(event) => update('phone', event.target.value)} placeholder="300 000 0000" /></div>
             </label>
             <label className="field">
               <span>Contraseña {isRegister && <Counter value={form.password} max={LIMITS.password} />}</span>
