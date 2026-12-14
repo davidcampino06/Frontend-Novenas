@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
 import { warmUpServer } from './api/client'
+import UpdateBanner from './components/UpdateBanner'
 import WakeBanner from './components/WakeBanner'
 import { AuthProvider } from './context/AuthContext'
 import '@fontsource/anton/400.css'
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <App />
         <WakeBanner />
+        <UpdateBanner />
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

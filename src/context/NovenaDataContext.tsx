@@ -83,6 +83,13 @@ export function NovenaDataProvider({ children }: { children: ReactNode }) {
     void load()
   }, [load])
 
+  // Aviso "Hay cambios nuevos": recarga los datos en silencio, sin pantalla de carga.
+  useEffect(() => {
+    const refresh = () => void load()
+    window.addEventListener('novena:refresh-data', refresh)
+    return () => window.removeEventListener('novena:refresh-data', refresh)
+  }, [load])
+
   const reload = useCallback(async () => {
     setLoading(true)
     setLoadError('')

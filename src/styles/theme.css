@@ -688,3 +688,16 @@ textarea:focus { border-color: var(--gold); }
 @keyframes wake-spin { to { transform: rotate(360deg); } }
 @keyframes wake-in { from { opacity: 0; transform: translate(-50%, 16px); } }
 @media (prefers-reduced-motion: reduce) { .wake-banner, .wake-flake { animation: none; } }
+
+/* Aviso de cambios nuevos / versión nueva */
+.update-banner { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 1001; display: flex; align-items: center; gap: 12px; width: min(480px, calc(100vw - 24px)); padding: 12px 12px 12px 16px; border-radius: 18px; background: rgba(14, 34, 48, 0.97); border: 1px solid rgba(234, 184, 78, 0.6); color: #fbf7ef; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); animation: update-in 0.35s ease-out both; }
+.update-banner .update-icon { color: var(--gold, #eab84e); flex: none; }
+.update-banner .update-text { flex: 1; min-width: 0; }
+.update-banner strong { display: block; font-size: 0.98rem; }
+.update-banner small { display: block; opacity: 0.85; line-height: 1.35; margin-top: 2px; }
+.update-banner .btn { flex: none; }
+.spin { animation: wake-spin 0.9s linear infinite; }
+@keyframes update-in { from { opacity: 0; transform: translate(-50%, -12px); } }
+@media (prefers-reduced-motion: reduce) { .update-banner, .spin { animation: none; } }
+.update-banner .update-close { flex: none; background: none; border: 0; color: inherit; opacity: 0.6; cursor: pointer; padding: 4px; display: grid; place-items: center; }
+.update-banner .update-close:hover { opacity: 1; }

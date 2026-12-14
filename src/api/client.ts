@@ -1,3 +1,5 @@
+import { observeDataVersion } from '../live/updates'
+
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api').replace(/\/$/, '')
 const TOKEN_KEY = 'novena-token'
 
@@ -89,6 +91,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   } catch {
     throw new ApiError(0, navigator.onLine ? 'El servidor no respondió. Intenta de nuevo en un momento.' : 'No tienes conexión a internet. Revisa tu WiFi o datos e intenta de nuevo.')
   }
+
+  observeDataVersion(response.headers.get('X-Data-Version'), (options.method ?? 'GET') !== 'GET')
 
   const text = await response.text()
   let payload: unknown = {}
