@@ -11,6 +11,31 @@ export type Lyrics = { note?: string; stanzas: Stanza[] }
 const coro = (text: string): Stanza => ({ text, chorus: true })
 const verso = (text: string): Stanza => ({ text })
 
+/** Estrofas de los gozos en versos cortos, como se cantan (mismo texto de la novena). */
+const GOZOS_CANTADOS = [
+  '¡Oh Sapiencia suma\ndel Dios soberano,\nque a infantil alcance\nte rebajas sacro!\n¡Oh Divino Niño,\nven para enseñarnos\nla prudencia que hace\nverdaderos sabios!',
+  '¡Oh Adonai potente\nque a Moisés hablando,\nde Israel al pueblo\ndiste los mandatos!\n¡Ah! ven prontamente\npara rescatarnos,\ny que un Niño débil\nmuestre fuerte brazo!',
+  '¡Oh raíz sagrada\nde Jesé, que en lo alto\npresentas al orbe\ntu fragante nardo!\n¡Dulcísimo Niño\nque has sido llamado\nlirio de los valles,\nbella flor del campo!',
+  '¡Llave de David\nque abre al desterrado\nlas cerradas puertas\nde regio palacio!\n¡Sácanos, oh Niño,\ncon tu blanca mano,\nde la cárcel triste\nque labró el pecado!',
+  '¡Oh lumbre de Oriente,\nsol de eternos rayos,\nque entre las tinieblas\ntu esplendor veamos!\n¡Niño tan precioso,\ndicha del cristiano,\nluzca la sonrisa\nde tus dulces labios!',
+  '¡Espejo sin mancha,\nSanto de los santos,\nsin igual imagen\ndel Dios Soberano!\n¡Borra nuestras culpas,\nsalva al desterrado\ny, en forma de Niño,\nda al mísero amparo!',
+  '¡Rey de las naciones,\nEmmanuel preclaro,\nde Israel anhelo,\nPastor del rebaño!\n¡Niño que apacientas\ncon suave cayado\nya la oveja arisca,\nya el cordero manso!',
+  '¡Ábranse los cielos\ny llueva de lo alto\nbienhechor rocío,\ncomo riego santo!\n¡Ven, hermoso Niño,\nven, Dios humanado!\n¡Luce, hermosa estrella!\n¡Brota, flor del campo!',
+  '¡Ven, que ya María\npreviene sus brazos,\ndo su Niño vean,\nen tiempo cercano!\n¡Ven, que ya José,\ncon anhelo sacro,\nse dispone a hacerse\nde tu amor sagrario!',
+  '¡Del débil auxilio,\ndel doliente amparo,\nconsuelo del triste,\nluz del desterrado!\n¡Vida de mi vida,\nmi Dueño adorado,\nmi constante amigo,\nmi divino hermano!',
+  '¡Véante mis ojos\nde Ti enamorados!\n¡Bese ya tus plantas!\n¡Bese ya tus manos!\n¡Prosternado en tierra,\nte tiendo los brazos,\ny aún más que mis frases\nte dice mi llanto!',
+]
+
+/** Dulce Jesús mío: el coro, y después de cada estrofa de los gozos, otra vez el coro. */
+function dulceJesusMio(): Stanza[] {
+  const chorus = gozos[0]!
+  return [
+    coro(chorus),
+    ...GOZOS_CANTADOS.flatMap((text) => [verso(text), coro(chorus)]),
+    verso('¡Ven, Salvador nuestro,\npor quien suspiramos,\nven a nuestras almas,\nven, no tardes tanto!'),
+  ]
+}
+
 export const lyrics: Record<string, Lyrics> = {
   'Noche de paz': {
     stanzas: [
@@ -72,8 +97,8 @@ export const lyrics: Record<string, Lyrics> = {
     ],
   },
   'Dulce Jesús mío': {
-    note: 'Son los gozos de la novena: después de cada estrofa se canta el coro.',
-    stanzas: [coro(gozos[0]!), ...gozos.slice(1).map((text) => verso(text))],
+    note: 'Es el canto de los gozos de la novena: después de cada estrofa se repite el coro.',
+    stanzas: dulceJesusMio(),
   },
 }
 
