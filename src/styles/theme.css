@@ -701,3 +701,5 @@ textarea:focus { border-color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .update-banner, .spin { animation: none; } }
 .update-banner .update-close { flex: none; background: none; border: 0; color: inherit; opacity: 0.6; cursor: pointer; padding: 4px; display: grid; place-items: center; }
 .update-banner .update-close:hover { opacity: 1; }
+.refresh-btn { position: relative; }
+.refresh-dot { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold, #eab84e); box-shadow: 0 0 0 2px var(--surface, #0e2230), 0 0 10px rgba(234, 184, 78, 0.8); }

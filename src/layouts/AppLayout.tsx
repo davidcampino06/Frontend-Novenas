@@ -4,6 +4,7 @@ import { LogOut, RotateCw, Sparkles } from 'lucide-react'
 import { christmasMusic } from '../audio/christmasMusic'
 import MusicPlayer from '../components/effects/MusicPlayer'
 import MusicToggle from '../components/effects/MusicToggle'
+import RefreshButton from '../components/RefreshButton'
 import NorthPoleBackdrop from '../components/effects/NorthPoleBackdrop'
 import UserAvatar from '../components/ui/UserAvatar'
 import Snowfall from '../components/effects/Snowfall'
@@ -64,6 +65,7 @@ export default function AppLayout() {
             ))}
           </nav>
           <div className="topbar-actions">
+            <RefreshButton />
             <MusicToggle />
             <div className="account">
               <button className="avatar-btn" onClick={() => setMenuOpen((open) => !open)} aria-label="Mi cuenta" aria-expanded={menuOpen}><UserAvatar name={user.name} avatar={user.avatar} size={40} /></button>
