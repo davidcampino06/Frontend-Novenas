@@ -126,6 +126,93 @@ function Body({ body, color }: Pick<Avatar, 'body' | 'color'>) {
           <rect x="52" y="80" width="96" height="54" rx="18" fill="#d8f0f7" stroke="#1d2a33" strokeWidth="5" />
         </g>
       )
+    case 'deer':
+      return (
+        <g>
+          <g stroke="#8a5a3c" strokeWidth="8" strokeLinecap="round" fill="none">
+            <path d="M70 62 C62 40 50 32 40 16 M62 44 C50 44 42 38 34 32 M130 62 C138 40 150 32 160 16 M138 44 C150 44 158 38 166 32" />
+          </g>
+          <ellipse cx="46" cy="84" rx="18" ry="10" fill={dark} transform="rotate(-25 46 84)" />
+          <ellipse cx="154" cy="84" rx="18" ry="10" fill={dark} transform="rotate(25 154 84)" />
+          <ellipse cx="100" cy="114" rx="60" ry="62" fill={main} />
+          <ellipse cx="100" cy="146" rx="32" ry="22" fill={light} />
+          <circle cx="100" cy="132" r="12" fill="#e23d3d" /><circle cx="96" cy="128" r="3.5" fill="#fff" opacity="0.8" />
+        </g>
+      )
+    case 'gingerbread':
+      return (
+        <g>
+          <circle cx="100" cy="112" r="64" fill={main} />
+          <circle cx="100" cy="112" r="56" fill="none" stroke="#fbf7ef" strokeWidth="4" strokeDasharray="10 8" strokeLinecap="round" />
+          <circle cx="56" cy="80" r="5" fill="#fbf7ef" /><circle cx="144" cy="80" r="5" fill="#fbf7ef" />
+          <circle cx="100" cy="170" r="6" fill="#d63b4a" />
+        </g>
+      )
+    case 'polar':
+      return (
+        <g>
+          <circle cx="54" cy="64" r="20" fill="#f4f6f8" /><circle cx="146" cy="64" r="20" fill="#f4f6f8" />
+          <circle cx="54" cy="64" r="9" fill="#dfe6ea" /><circle cx="146" cy="64" r="9" fill="#dfe6ea" />
+          <circle cx="100" cy="112" r="64" fill="#f4f6f8" />
+          <ellipse cx="100" cy="138" rx="30" ry="21" fill="#e4ebef" />
+          <ellipse cx="100" cy="126" rx="9" ry="6" fill="#1d1d24" />
+        </g>
+      )
+    case 'alien':
+      return (
+        <g>
+          <line x1="76" y1="56" x2="62" y2="22" stroke={dark} strokeWidth="5" strokeLinecap="round" /><circle cx="61" cy="19" r="8" fill={light} />
+          <line x1="124" y1="56" x2="138" y2="22" stroke={dark} strokeWidth="5" strokeLinecap="round" /><circle cx="139" cy="19" r="8" fill={light} />
+          <path d="M100 48 C150 48 170 84 164 116 C158 150 130 178 100 178 C70 178 42 150 36 116 C30 84 50 48 100 48 Z" fill={main} />
+          <circle cx="72" cy="78" r="5" fill={dark} opacity="0.4" /><circle cx="134" cy="72" r="4" fill={dark} opacity="0.4" />
+        </g>
+      )
+    case 'unicorn':
+      return (
+        <g>
+          <path d="M92 52 L100 6 L108 52 Z" fill="#eab84e" stroke="#b98a2a" strokeWidth="2" />
+          <path d="M94 40 L106 34 M95 28 L105 22" stroke="#b98a2a" strokeWidth="2.5" />
+          <path d="M52 72 L58 40 L80 60 Z M148 72 L142 40 L120 60 Z" fill={main} />
+          <path d="M40 90 C26 70 34 46 58 46 C50 60 56 70 64 76 Z" fill="#f28cb1" />
+          <path d="M44 120 C30 104 30 84 42 72 C44 88 54 98 62 104 Z" fill="#9b6bd6" />
+          <ellipse cx="100" cy="114" rx="62" ry="62" fill={main} />
+          <ellipse cx="100" cy="150" rx="30" ry="18" fill={light} />
+          <ellipse cx="90" cy="150" rx="4" ry="3" fill={dark} /><ellipse cx="110" cy="150" rx="4" ry="3" fill={dark} />
+        </g>
+      )
+    case 'dino':
+      return (
+        <g>
+          <path d="M60 62 L70 34 L82 54 L94 26 L106 50 L120 28 L128 56 L142 38 L146 66 Z" fill={dark} />
+          <ellipse cx="100" cy="114" rx="66" ry="62" fill={main} />
+          <ellipse cx="100" cy="150" rx="40" ry="22" fill={light} />
+          <circle cx="88" cy="142" r="3" fill={dark} /><circle cx="112" cy="142" r="3" fill={dark} />
+          <circle cx="64" cy="86" r="6" fill={dark} opacity="0.35" /><circle cx="142" cy="92" r="5" fill={dark} opacity="0.35" />
+        </g>
+      )
+    case 'koala':
+      return (
+        <g>
+          <circle cx="44" cy="80" r="30" fill={main} /><circle cx="156" cy="80" r="30" fill={main} />
+          <circle cx="44" cy="80" r="17" fill={light} /><circle cx="156" cy="80" r="17" fill={light} />
+          <circle cx="100" cy="114" r="62" fill={main} />
+          <ellipse cx="100" cy="130" rx="14" ry="18" fill="#2b2b33" />
+        </g>
+      )
+    case 'lion':
+      return (
+        <g>
+          {Array.from({ length: 14 }, (_, i) => {
+            const angle = (i / 14) * Math.PI * 2
+            return <circle key={i} cx={100 + Math.cos(angle) * 66} cy={112 + Math.sin(angle) * 66} r="22" fill={dark} />
+          })}
+          <circle cx="100" cy="112" r="66" fill={dark} />
+          <circle cx="62" cy="64" r="13" fill={main} /><circle cx="138" cy="64" r="13" fill={main} />
+          <circle cx="100" cy="114" r="54" fill={main} />
+          <ellipse cx="100" cy="140" rx="24" ry="16" fill={light} />
+          <path d="M92 128 L108 128 L100 137 Z" fill="#5a2a1a" />
+        </g>
+      )
     default:
       return (
         <g>
@@ -270,16 +357,155 @@ function Accessory({ acc }: Pick<Avatar, 'acc'>) {
           <circle cx="36" cy="112" r="20" fill="#fbf7ef" /><circle cx="164" cy="112" r="20" fill="#fbf7ef" />
         </g>
       )
+    case 'mask':
+      return <Mask />
+    case 'hero':
+      return <Mask />
+    case 'wrestler':
+      return (
+        <g>
+          <path fillRule="evenodd" d="M36 118 C36 64 64 46 100 46 C136 46 164 64 164 118 C164 150 150 166 136 172 L64 172 C50 166 36 150 36 118 Z M60 106 C62 92 76 88 94 96 C92 112 82 120 70 118 C62 116 59 112 60 106 Z M140 106 C138 92 124 88 106 96 C108 112 118 120 130 118 C138 116 141 112 140 106 Z M80 140 C90 132 110 132 120 140 C116 158 84 158 80 140 Z" fill="#9b2cc9" />
+          <path d="M100 46 C92 64 92 80 100 92 C108 80 108 64 100 46 Z" fill="#eab84e" />
+          <path d="M60 106 C62 92 76 88 94 96 C92 112 82 120 70 118 C62 116 59 112 60 106 Z M140 106 C138 92 124 88 106 96 C108 112 118 120 130 118 C138 116 141 112 140 106 Z M80 140 C90 132 110 132 120 140 C116 158 84 158 80 140 Z" fill="none" stroke="#eab84e" strokeWidth="4" />
+        </g>
+      )
+    case 'astronaut':
+      return (
+        <g>
+          <circle cx="100" cy="112" r="82" fill="rgba(200,230,245,0.18)" stroke="#e8eef2" strokeWidth="9" />
+          <path d="M46 70 C58 50 76 40 94 38" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.7" />
+          <rect x="60" y="182" width="80" height="16" rx="6" fill="#e8eef2" />
+          <circle cx="160" cy="160" r="6" fill="#d63b4a" />
+        </g>
+      )
+    case 'goggles':
+      return (
+        <g>
+          <path d="M36 70 C60 58 140 58 164 70" stroke="#5a3a22" strokeWidth="9" fill="none" />
+          <circle cx="76" cy="66" r="17" fill="#8fd3e8" stroke="#8a5a3c" strokeWidth="6" /><circle cx="124" cy="66" r="17" fill="#8fd3e8" stroke="#8a5a3c" strokeWidth="6" />
+          <path d="M70 60 l8 -4 M118 60 l8 -4" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )
+    case 'candycane':
+      return (
+        <g transform="rotate(18 150 60)">
+          <path d="M150 120 L150 44 C150 22 182 22 182 44" stroke="#fbf7ef" strokeWidth="13" fill="none" strokeLinecap="round" />
+          <path d="M150 120 L150 44 C150 22 182 22 182 44" stroke="#d63b4a" strokeWidth="13" fill="none" strokeLinecap="round" strokeDasharray="9 9" />
+        </g>
+      )
+    case 'star':
+      return (
+        <g className="halo">
+          <path d="M100 4 L110 30 L138 31 L116 48 L124 75 L100 59 L76 75 L84 48 L62 31 L90 30 Z" fill="#eab84e" stroke="#b98a2a" strokeWidth="3" strokeLinejoin="round" />
+          <circle cx="100" cy="42" r="5" fill="#fff6d0" />
+        </g>
+      )
+    case 'holly':
+      return (
+        <g>
+          <path d="M44 70 C70 46 130 46 156 70" stroke="#2f8a63" strokeWidth="10" fill="none" strokeLinecap="round" />
+          {[52, 74, 100, 126, 148].map((x, i) => (
+            <g key={x} transform={`translate(${x} ${i === 2 ? 50 : i % 4 === 0 ? 66 : 56}) rotate(${(i - 2) * 18})`}>
+              <path d="M0 -14 C8 -8 8 8 0 14 C-8 8 -8 -8 0 -14 Z" fill="#2f8a63" />
+            </g>
+          ))}
+          <circle cx="88" cy="50" r="6" fill="#d63b4a" /><circle cx="100" cy="44" r="6" fill="#d63b4a" /><circle cx="112" cy="50" r="6" fill="#d63b4a" />
+        </g>
+      )
+    case 'lights':
+      return (
+        <g>
+          <path d="M34 78 C60 50 140 50 166 78" stroke="#2b3a33" strokeWidth="3" fill="none" />
+          {[['46', '68', '#d63b4a'], ['66', '58', '#eab84e'], ['88', '53', '#4aa3d8'], ['112', '53', '#2f8a63'], ['134', '58', '#f28cb1'], ['154', '68', '#eab84e']].map(([x, y, c]) => (
+            <g key={x}><rect x={Number(x) - 3} y={Number(y) - 3} width="6" height="6" fill="#2b3a33" /><ellipse cx={x} cy={Number(y) + 9} rx="6" ry="9" fill={c} /></g>
+          ))}
+        </g>
+      )
+    case 'gift':
+      return (
+        <g transform="rotate(-8 100 40)">
+          <rect x="66" y="22" width="68" height="46" rx="6" fill="#d63b4a" />
+          <rect x="94" y="22" width="12" height="46" fill="#eab84e" /><rect x="62" y="16" width="76" height="14" rx="4" fill="#b52a39" />
+          <path d="M100 16 C84 0 70 6 82 16 Z M100 16 C116 0 130 6 118 16 Z" fill="#eab84e" />
+        </g>
+      )
+    case 'treehat':
+      return (
+        <g>
+          <path d="M100 0 L148 72 L52 72 Z" fill="#2f8a63" />
+          <path d="M76 44 Q100 54 122 40 M64 62 Q100 74 136 58" stroke="#eab84e" strokeWidth="4" fill="none" />
+          <circle cx="84" cy="34" r="4" fill="#d63b4a" /><circle cx="114" cy="52" r="4" fill="#4aa3d8" /><circle cx="94" cy="62" r="4" fill="#d63b4a" />
+          <path d="M100 -6 L104 4 L114 4 L106 10 L109 20 L100 14 L91 20 L94 10 L86 4 L96 4 Z" fill="#eab84e" />
+          <rect x="44" y="66" width="112" height="14" rx="7" fill="#fbf7ef" />
+        </g>
+      )
+    case 'pirate':
+      return (
+        <g>
+          <path d="M36 74 C40 30 160 30 164 74 C140 66 60 66 36 74 Z" fill="#1d1d24" />
+          <path d="M44 74 C70 66 130 66 156 74" stroke="#eab84e" strokeWidth="4" fill="none" />
+          <circle cx="100" cy="50" r="8" fill="#fbf7ef" />
+          <path d="M58 92 L142 116" stroke="#1d1d24" strokeWidth="4" />
+          <ellipse cx="122" cy="108" rx="17" ry="15" fill="#1d1d24" />
+        </g>
+      )
+    case 'party':
+      return (
+        <g transform="rotate(14 120 40)">
+          <path d="M120 0 L148 64 L92 64 Z" fill="#9b6bd6" />
+          <path d="M112 18 L128 18 M104 36 L136 36 M98 52 L142 52" stroke="#eab84e" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="120" cy="0" r="8" fill="#f28cb1" />
+        </g>
+      )
+    case 'cowboy':
+      return (
+        <g>
+          <ellipse cx="100" cy="68" rx="84" ry="14" fill="#8a5a3c" />
+          <path d="M60 68 C60 28 72 22 86 30 C94 34 106 34 114 30 C128 22 140 28 140 68 Z" fill="#a8703f" />
+          <rect x="60" y="56" width="80" height="9" fill="#5a3a22" />
+        </g>
+      )
+    case 'chef':
+      return (
+        <g>
+          <rect x="62" y="48" width="76" height="24" rx="4" fill="#f4f6f8" stroke="#dfe6ea" strokeWidth="2" />
+          <circle cx="72" cy="36" r="18" fill="#f4f6f8" /><circle cx="100" cy="26" r="22" fill="#f4f6f8" /><circle cx="128" cy="36" r="18" fill="#f4f6f8" />
+        </g>
+      )
     default:
       return null
   }
 }
 
+/** Antifaz de superhéroe (diseño propio), con huecos para los ojos. */
+function Mask() {
+  return (
+    <path
+      fillRule="evenodd"
+      d="M40 100 C48 84 70 82 100 92 C130 82 152 84 160 100 C162 116 150 128 132 126 C118 124 108 118 100 114 C92 118 82 124 68 126 C50 128 38 116 40 100 Z M66 106 a12 10 0 1 0 24 0 a12 10 0 1 0 -24 0 Z M110 106 a12 10 0 1 0 24 0 a12 10 0 1 0 -24 0 Z"
+      fill="#1d1d24"
+    />
+  )
+}
+
+/** Lo que va detrás de la cabeza: la capa de héroe (diseño propio, sin emblemas). */
+function BackAccessory({ acc }: Pick<Avatar, 'acc'>) {
+  if (acc !== 'cape' && acc !== 'hero') return null
+  return (
+    <g>
+      <path d="M58 150 C40 168 26 186 18 200 L182 200 C174 186 160 168 142 150 Z" fill="#d63b4a" />
+      <path d="M58 150 C52 170 50 186 50 200 M142 150 C148 170 150 186 150 200" stroke="#a8202f" strokeWidth="5" fill="none" />
+    </g>
+  )
+}
+
 export default function AvatarSvg({ avatar, title }: { avatar: Avatar; title?: string }) {
   return (
     <svg viewBox="0 0 200 200" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title} style={{ color: `#${avatar.color}` }}>
+      <defs><clipPath id={`clip-${avatar.body}-${avatar.acc}`}><circle cx="100" cy="100" r="100" /></clipPath></defs>
       <circle cx="100" cy="100" r="100" fill={`#${avatar.bg}`} />
-      <g>
+      <g clipPath={`url(#clip-${avatar.body}-${avatar.acc})`}>
+        <BackAccessory acc={avatar.acc} />
         <Body body={avatar.body} color={avatar.color} />
         <circle cx="62" cy="134" r="9" fill="#f08a9e" opacity={avatar.body === 'penguin' ? 0.45 : 0.55} />
         <circle cx="138" cy="134" r="9" fill="#f08a9e" opacity={avatar.body === 'penguin' ? 0.45 : 0.55} />
@@ -287,6 +513,7 @@ export default function AvatarSvg({ avatar, title }: { avatar: Avatar; title?: s
         <Eyes variant={avatar.eyes} />
         <Mouth variant={avatar.mouth} />
         <Accessory acc={avatar.acc} />
+        {avatar.acc === 'cape' || avatar.acc === 'hero' ? <circle cx="100" cy="176" r="8" fill="#eab84e" stroke="#b98a2a" strokeWidth="2" /> : null}
       </g>
     </svg>
   )

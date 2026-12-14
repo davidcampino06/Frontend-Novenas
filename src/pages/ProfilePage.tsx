@@ -9,10 +9,10 @@ import { useAuth } from '../context/AuthContext'
 import { useNovenaData } from '../context/NovenaDataContext'
 import { MEDALS, medalFor } from '../utils/medals'
 
-const bodyLabels: Record<Avatar['body'], string> = { blob: 'Gomita', bear: 'Oso', cat: 'Gato', bunny: 'Conejo', penguin: 'Pingüino', monster: 'Monstruo', panda: 'Panda', fox: 'Zorro', dog: 'Perro', owl: 'Búho', snowman: 'Muñeco de nieve', robot: 'Robot' }
-const accLabels: Record<Avatar['acc'], string> = { none: 'Nada', santa: 'Gorro de Santa', reindeer: 'Cuernos de reno', elf: 'Gorro de elfo', crown: 'Corona', scarf: 'Bufanda', glasses: 'Gafas', headphones: 'Audífonos', beanie: 'Gorro de lana', bow: 'Moño', halo: 'Aureola', sunglasses: 'Gafas de sol', mustache: 'Bigote', earmuffs: 'Orejeras' }
-const colors = ['eab84e', 'd63b4a', '2f8a63', '4aa3d8', '9b6bd6', 'f28cb1', 'c98455', 'f2f2f2', '5c5c66', 'ff8a3d']
-const backgrounds = ['173f31', '0e2a3d', '5a1520', 'eab84e', '8fd3e8', 'f4a6b8', 'b9a4e8', 'fbf7ef']
+const bodyLabels: Record<Avatar['body'], string> = { blob: 'Gomita', bear: 'Oso', cat: 'Gato', bunny: 'Conejo', penguin: 'Pingüino', monster: 'Monstruo', panda: 'Panda', fox: 'Zorro', dog: 'Perro', owl: 'Búho', snowman: 'Muñeco de nieve', robot: 'Robot', deer: 'Reno', gingerbread: 'Galleta de jengibre', polar: 'Oso polar', alien: 'Extraterrestre', unicorn: 'Unicornio', dino: 'Dinosaurio', koala: 'Koala', lion: 'León' }
+const accLabels: Record<Avatar['acc'], string> = { none: 'Nada', santa: 'Gorro de Santa', reindeer: 'Cuernos de reno', elf: 'Gorro de elfo', crown: 'Corona', scarf: 'Bufanda', glasses: 'Gafas', headphones: 'Audífonos', beanie: 'Gorro de lana', bow: 'Moño', halo: 'Aureola', sunglasses: 'Gafas de sol', mustache: 'Bigote', earmuffs: 'Orejeras', hero: 'Superhéroe (capa y antifaz)', mask: 'Antifaz de héroe', cape: 'Capa de héroe', wrestler: 'Máscara de luchador', astronaut: 'Casco de astronauta', goggles: 'Gafas de aviador', candycane: 'Bastón de caramelo', star: 'Estrella de Belén', holly: 'Corona de acebo', lights: 'Luces navideñas', gift: 'Regalo', treehat: 'Gorro de arbolito', pirate: 'Pirata', party: 'Gorro de fiesta', cowboy: 'Sombrero vaquero', chef: 'Gorro de chef' }
+const colors = ['eab84e', 'd63b4a', '2f8a63', '4aa3d8', '9b6bd6', 'f28cb1', 'c98455', 'f2f2f2', '5c5c66', 'ff8a3d', '8a5a3c', '6fd3a0', 'ffd84d', '1f4fa8', '00a6a6', 'c0392b']
+const backgrounds = ['173f31', '0e2a3d', '5a1520', 'eab84e', '8fd3e8', 'f4a6b8', 'b9a4e8', 'fbf7ef', 'd63b4a', '2f8a63', '1d1d24', 'ffe6a7']
 const tabs = ['Personaje', 'Color', 'Ojos', 'Boca', 'Accesorio', 'Fondo'] as const
 type Tab = (typeof tabs)[number]
 
